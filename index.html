@@ -748,6 +748,21 @@ setInterval(() => {
 let steps = S.spd === 10 ? 5 : S.spd === 5 ? 3 : S.spd === 2 ? 2 : 1;
 for (let i = 0; i < steps; i++) step();
 }, 550);
+window.addEventListener("load", function() {
+  if (typeof S !== "undefined" && S.city) {
+    initMap(S.city);
+    rstCam();
+    draw();
+  }
+});
+document.getElementById("start-btn").addEventListener("click", function() {
+  setTimeout(function() {
+    initMap(S.city);
+    rstCam();
+    draw();
+  }, 50);
+});
+
 </script>
 </body>
 </html>
