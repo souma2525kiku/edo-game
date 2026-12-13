@@ -762,6 +762,12 @@ document.getElementById("start-btn").addEventListener("click", function() {
     draw();
   }, 50);
 });
+setInterval(function() {
+  if (isNaN(cam.x) || isNaN(cam.y) || !bg.width) {
+    if (!bg.width) initMap(S.city);
+    cam.z = 1; cam.x = 20; cam.y = 20;
+  }
+}, 200);
 
 </script>
 </body>
