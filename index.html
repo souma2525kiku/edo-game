@@ -768,6 +768,52 @@ setInterval(function() {
     cam.z = 1; cam.x = 20; cam.y = 20;
   }
 }, 200);
+(function fixMapEngine() {
+  const c = document.getElementById("cv");
+  if (!c) return;
+  const g = c.getContext("2d");
+  setInterval(function() {
+    const gm = document.getElementById("game");
+    if (!gm || gm.style.display === "none") return;
+    const r = c.parentElement.getBoundingClientRect();
+    if (r.width > 0 && (c.width !== Math.floor(r.width) || c.height !== Math.floor(r.height))) {
+      c.width = Math.floor(r.width);
+      c.height = Math.floor(r.height);
+    }
+    if (!S.grid || !S.grid.length) return;
+    g.fillStyle = "#08101e";
+    g.fillRect(0, 0, c.width, c.height);
+    g.save();
+    g.translate(cam.x || 0, cam.y || 0);
+    g.scale(cam.z || 1, cam.z || 1);
+    const cx = GW >> 1, cy = GH >> 1;
+    for (let y = 0; y < GH; y++) {
+      for (let x = 0; x < GW; x++) {
+        let px = x * TS, py = y * TS;
+        let isW = (S.city === "edo" && (x + y > GW + GH - 30 || Math.abs(x - (cx + 8)) <= 1 || y === cy - 5)) ||
+                  (S.city === "osaka" && (x < 13 || Math.abs(y - (cy - 7)) <= 1 || y === cy + 5)) ||
+                  (S.city === "nagoya" && (y > GH - 11 || x === cx - 3 || x === cx - 12));
+        let isC = (Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
+        g.fillStyle = isC ? "#f8fafc" : isW ? "#0c4a6e" : ((x + y) % 2 ? "#1e4231" : "#224634");
+        g.fillRect(px, py, TS, TS);
+        g.strokeStyle = "rgba(255,255,255,0.08)";
+        g.strokeRect(px, py, TS, TS);
+        let cell = S.grid[y] && S.grid[y][x];
+        if (cell && BLD[cell.id]) {
+          g.fillStyle = BLD[cell.id].col;
+          g.fillRect(px + 2, py + 2, TS - 4, TS - 4);
+          if ((cam.z || 1) >= 1.1) {
+            g.fillStyle = "#fff";
+            g.font = "bold 7px sans-serif";
+            g.textAlign = "center";
+            g.fillText(BLD[cell.id].n, px + TS / 2, py + TS / 2 + 2);
+          }
+        }
+      }
+    }
+    g.restore();
+  }, 100);
+})();
 
 </script>
 </body>
