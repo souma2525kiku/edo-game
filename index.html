@@ -853,101 +853,48 @@ setInterval(function() {
 </html>
 <script>
 setInterval(function() {
+  var b = document.getElementById("html-map-board");
+  if (b) b.remove();
   var c = document.getElementById("cv");
-  if (!c) return;
-  c.style.width = "100%";
-  c.style.height = "330px";
-  c.style.display = "block";
-  var g = c.getContext("2d");
-  var w = c.parentElement.offsetWidth || 340;
-  var h = 330;
-  if (c.width !== w) c.width = w;
-  if (c.height !== h) c.height = h;
-  g.fillStyle = "#1b3b2b";
-  g.fillRect(0, 0, w, h);
-  var cx = 36, cy = 27;
-  var z = (typeof cam !== "undefined" && cam.z) ? cam.z : 1;
-  var ox = (typeof cam !== "undefined" && !isNaN(cam.x)) ? cam.x : (w / 2 - cx * 26);
-  var oy = (typeof cam !== "undefined" && !isNaN(cam.y)) ? cam.y : (h / 2 - cy * 26);
-  var ts = 26 * z;
-  for (var y = 0; y < 54; y++) {
-    for (var x = 0; x < 72; x++) {
-      var px = ox + x * ts, py = oy + y * ts;
-      if (px + ts < 0 || px > w || py + ts < 0 || py > h) continue;
-      var city = (typeof S !== "undefined" && S.city) ? S.city : "edo";
-      var isW = (city === "edo" && (x + y > 96 || Math.abs(x - 44) <= 1 || y === 22)) ||
-                (city === "osaka" && (x < 13 || Math.abs(y - 20) <= 1 || y === 32)) ||
-                (city === "nagoya" && (y > 43 || x === 33 || x === 24));
-      var isC = (Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
-      g.fillStyle = isC ? "#f8fafc" : isW ? "#0c4a6e" : ((x + y) % 2 ? "#1e4231" : "#244c39");
-      g.fillRect(px, py, ts, ts);
-      g.strokeStyle = "rgba(255,255,255,0.1)";
-      g.strokeRect(px, py, ts, ts);
-      if (typeof S !== "undefined" && S.grid && S.grid[y] && S.grid[y][x] && typeof BLD !== "undefined") {
-        var b = BLD[S.grid[y][x].id];
-        if (b) {
-          g.fillStyle = b.col;
-          g.fillRect(px + 2, py + 2, ts - 4, ts - 4);
-          if (z >= 1.1) {
-            g.fillStyle = "#fff";
-            g.font = "bold 8px sans-serif";
-            g.fillText(b.n, px + 2, py + ts / 2 + 2);
-          }
-        }
+  if (c) c.style.display = "block";
+  if (typeof S === "undefined" || !S.grid || S.grid.length === 0) return;
+  if (S.over || Number(S.spd) === 0) return;
+  var loops = Number(S.spd) === 10 ? 5 : Number(S.spd) === 5 ? 3 : Number(S.spd) === 2 ? 2 : 1;
+  for (var i = 0; i < loops; i++) {
+    if (typeof recalc === "function") recalc();
+    S.gold += (typeof netI !== "undefined") ? netI : 150;
+    var sd = S.tax < 0.8 ? 1.4 : S.tax == 1 ? 0.3 : S.tax < 1.6 ? -1.6 : -3.8;
+    var avg = (S.f + S.h + S.o + S.c + S.s) / 5;
+    if (avg >= 70) sd += 0.8; else if (avg < 40) sd -= 1.8;
+    S.sup = Math.max(0, Math.min(100, Number((S.sup + sd).toFixed(1))));
+    if (S.sup <= 0) {
+      S.over = true; S.spd = 0;
+      alert("町人の支持が0%になり打ちこわし一揆で敗北しました！");
+      break;
+    }
+    if (S.pop < S.maxP && S.f >= 25 && S.h >= 25) {
+      S.pop = Math.min(S.maxP, S.pop + Math.max(150, Math.floor((S.maxP - S.pop) * (0.01 + S.sup / 4000))));
+    }
+    if (S.riv) {
+      S.riv.forEach(function(r) { r.p = Math.floor(r.p * (S.y < 1800 ? r.r1 : r.r2)); });
+    }
+    S.m++;
+    if (S.m > 12) {
+      S.m = 1; S.y++;
+      if (S.hist) {
+        var lon = S.riv ? S.riv.find(function(r) { return r.n === "ロンドン"; }) : null;
+        var bei = S.riv ? S.riv.find(function(r) { return r.n === "北京"; }) : null;
+        S.hist.push({y:S.y, p:S.pop, l:lon ? lon.p : 0, b:bei ? bei.p : 0, g:S.gold, m:S.mil, s:S.sup});
+      }
+      try { localStorage.setItem("edo_auto", JSON.stringify(S)); } catch (e) {}
+      if (!S.inf && S.y >= S.ty) {
+        S.spd = 0; S.inf = true;
+        alert("祝・" + S.y + "年到達！最終人口：" + S.pop.toLocaleString() + "人");
+        break;
       }
     }
+    if (typeof checkAch === "function") checkAch();
   }
-}, 120);
+  if (typeof ui === "function") ui();
+}, 600);
 </script>
-<script>
-setInterval(function() {
-  var wrap = document.querySelector(".map-wrap");
-  if (!wrap || typeof S === "undefined" || !S.grid || !S.grid.length) return;
-  var board = document.getElementById("html-map-board");
-  if (!board) {
-    var cvEl = document.getElementById("cv");
-    if (cvEl) cvEl.style.display = "none";
-    board = document.createElement("div");
-    board.id = "html-map-board";
-    board.style.cssText = "position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(72,26px);grid-auto-rows:26px;background:#1b3b2b;";
-    wrap.insertBefore(board, wrap.firstChild);
-    for (var y = 0; y < 54; y++) {
-      for (var x = 0; x < 72; x++) {
-        var cell = document.createElement("div");
-        cell.id = "tile-" + x + "-" + y;
-        cell.style.cssText = "width:26px;height:26px;border:1px solid rgba(255,255,255,0.1);font-size:7px;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;overflow:hidden;cursor:pointer;";
-        (function(gx, gy) {
-          cell.onclick = function() { if (typeof tapTile === "function") tapTile(gx, gy); };
-        })(x, y);
-        board.appendChild(cell);
-      }
-    }
-    board.scrollLeft = 750;
-    board.scrollTop = 530;
-  }
-  var cx = 36, cy = 27;
-  var z = (typeof cam !== "undefined" && cam.z) ? cam.z : 1;
-  board.style.transform = "scale(" + z + ")";
-  board.style.transformOrigin = "top left";
-  for (var y = 0; y < 54; y++) {
-    for (var x = 0; x < 72; x++) {
-      var el = document.getElementById("tile-" + x + "-" + y);
-      if (!el) continue;
-      var bData = S.grid[y] && S.grid[y][x];
-      if (bData && typeof BLD !== "undefined" && BLD[bData.id]) {
-        el.style.background = BLD[bData.id].col;
-        el.textContent = z >= 1.1 ? BLD[bData.id].n : "";
-      } else {
-        var isW = (S.city === "edo" && (x + y > 96 || Math.abs(x - 44) <= 1 || y === 22)) ||
-                  (S.city === "osaka" && (x < 13 || Math.abs(y - 20) <= 1 || y === 32)) ||
-                  (S.city === "nagoya" && (y > 43 || x === 33 || x === 24));
-        var isC = (Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
-        el.style.background = isC ? "#f8fafc" : isW ? "#0c4a6e" : ((x + y) % 2 ? "#1e4231" : "#244c39");
-        el.style.color = isC ? "#0f172a" : "#fff";
-        el.textContent = (x === cx && y === cy && z >= 0.95) ? (S.cname + "城") : "";
-      }
-    }
-  }
-}, 300);
-</script>
-
