@@ -722,6 +722,17 @@ setInterval(() => {
   let steps = S.spd === 10 ? 5 : S.spd === 5 ? 3 : S.spd === 2 ? 2 : 1;
   for (let i = 0; i < steps; i++) step();
 }, 550);
+window.addEventListener("resize", function() { rstCam(); draw(); });
+setInterval(function() {
+  const wrap = document.querySelector(".map-wrap");
+  if (wrap && document.getElementById("game").style.display !== "none") {
+    wrap.style.height = "340px";
+    wrap.style.display = "block";
+    if (!bg.width) initMap(S.city);
+    if (!cam.x && !cam.y) rstCam();
+    draw();
+  }
+}, 250);
 </script>
 </body>
 </html>
