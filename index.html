@@ -800,3 +800,51 @@ document.getElementById("start-btn").addEventListener("click", function() {
 </script>
 </body>
 </html>
+<script>
+setInterval(function() {
+  var c = document.getElementById("cv");
+  if (!c) return;
+  c.style.width = "100%";
+  c.style.height = "330px";
+  c.style.display = "block";
+  var g = c.getContext("2d");
+  var w = c.parentElement.offsetWidth || 340;
+  var h = 330;
+  if (c.width !== w) c.width = w;
+  if (c.height !== h) c.height = h;
+  g.fillStyle = "#1b3b2b";
+  g.fillRect(0, 0, w, h);
+  var cx = 36, cy = 27;
+  var z = (typeof cam !== "undefined" && cam.z) ? cam.z : 1;
+  var ox = (typeof cam !== "undefined" && !isNaN(cam.x)) ? cam.x : (w / 2 - cx * 26);
+  var oy = (typeof cam !== "undefined" && !isNaN(cam.y)) ? cam.y : (h / 2 - cy * 26);
+  var ts = 26 * z;
+  for (var y = 0; y < 54; y++) {
+    for (var x = 0; x < 72; x++) {
+      var px = ox + x * ts, py = oy + y * ts;
+      if (px + ts < 0 || px > w || py + ts < 0 || py > h) continue;
+      var city = (typeof S !== "undefined" && S.city) ? S.city : "edo";
+      var isW = (city === "edo" && (x + y > 96 || Math.abs(x - 44) <= 1 || y === 22)) ||
+                (city === "osaka" && (x < 13 || Math.abs(y - 20) <= 1 || y === 32)) ||
+                (city === "nagoya" && (y > 43 || x === 33 || x === 24));
+      var isC = (Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
+      g.fillStyle = isC ? "#f8fafc" : isW ? "#0c4a6e" : ((x + y) % 2 ? "#1e4231" : "#244c39");
+      g.fillRect(px, py, ts, ts);
+      g.strokeStyle = "rgba(255,255,255,0.1)";
+      g.strokeRect(px, py, ts, ts);
+      if (typeof S !== "undefined" && S.grid && S.grid[y] && S.grid[y][x] && typeof BLD !== "undefined") {
+        var b = BLD[S.grid[y][x].id];
+        if (b) {
+          g.fillStyle = b.col;
+          g.fillRect(px + 2, py + 2, ts - 4, ts - 4);
+          if (z >= 1.1) {
+            g.fillStyle = "#fff";
+            g.font = "bold 8px sans-serif";
+            g.fillText(b.n, px + 2, py + ts / 2 + 2);
+          }
+        }
+      }
+    }
+  }
+}, 120);
+</script>
