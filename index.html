@@ -853,11 +853,56 @@ setInterval(function() {
 </html>
 <script>
 setInterval(function() {
-  var b = document.getElementById("html-map-board");
-  if (b) b.remove();
-  var c = document.getElementById("cv");
-  if (c) c.style.display = "block";
-  if (typeof S === "undefined" || !S.grid || S.grid.length === 0) return;
+  var wrap = document.querySelector(".map-wrap");
+  if (!wrap || typeof S === "undefined" || !S.grid || !S.grid.length) return;
+  var cvEl = document.getElementById("cv");
+  if (cvEl) cvEl.style.display = "none";
+  var board = document.getElementById("html-map-board");
+  if (!board) {
+    board = document.createElement("div");
+    board.id = "html-map-board";
+    board.style.cssText = "position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(72,30px);grid-auto-rows:30px;background:#1b3b2b;";
+    wrap.insertBefore(board, wrap.firstChild);
+    for (var y = 0; y < 54; y++) {
+      for (var x = 0; x < 72; x++) {
+        var cell = document.createElement("div");
+        cell.id = "tile-" + x + "-" + y;
+        cell.style.cssText = "width:30px;height:30px;border:1px solid rgba(255,255,255,0.12);font-size:8px;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;overflow:hidden;cursor:pointer;";
+        (function(gx, gy) {
+          cell.onclick = function() { if (typeof tapTile === "function") tapTile(gx, gy); };
+        })(x, y);
+        board.appendChild(cell);
+      }
+    }
+    board.scrollLeft = 900;
+    board.scrollTop = 650;
+  }
+  var cx = 36, cy = 27;
+  var z = (typeof cam !== "undefined" && cam.z) ? cam.z : 1;
+  var sz = Math.round(30 * z);
+  board.style.gridTemplateColumns = "repeat(72," + sz + "px)";
+  board.style.gridAutoRows = sz + "px";
+  for (var y = 0; y < 54; y++) {
+    for (var x = 0; x < 72; x++) {
+      var el = document.getElementById("tile-" + x + "-" + y);
+      if (!el) continue;
+      el.style.width = sz + "px";
+      el.style.height = sz + "px";
+      var bData = S.grid[y] && S.grid[y][x];
+      if (bData && typeof BLD !== "undefined" && BLD[bData.id]) {
+        el.style.background = BLD[bData.id].col;
+        el.textContent = z >= 1.0 ? BLD[bData.id].n : "";
+      } else {
+        var isW = (S.city === "edo" && (x + y > 96 || Math.abs(x - 44) <= 1 || y === 22)) ||
+                  (S.city === "osaka" && (x < 13 || Math.abs(y - 20) <= 1 || y === 32)) ||
+                  (S.city === "nagoya" && (y > 43 || x === 33 || x === 24));
+        var isC = (Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
+        el.style.background = isC ? "#f8fafc" : isW ? "#0c4a6e" : ((x + y) % 2 ? "#1e4231" : "#244c39");
+        el.style.color = isC ? "#0f172a" : "#fff";
+        el.textContent = (x === cx && y === cy) ? (S.cname + "城") : "";
+      }
+    }
+  }
   if (S.over || Number(S.spd) === 0) return;
   var loops = Number(S.spd) === 10 ? 5 : Number(S.spd) === 5 ? 3 : Number(S.spd) === 2 ? 2 : 1;
   for (var i = 0; i < loops; i++) {
@@ -867,17 +912,9 @@ setInterval(function() {
     var avg = (S.f + S.h + S.o + S.c + S.s) / 5;
     if (avg >= 70) sd += 0.8; else if (avg < 40) sd -= 1.8;
     S.sup = Math.max(0, Math.min(100, Number((S.sup + sd).toFixed(1))));
-    if (S.sup <= 0) {
-      S.over = true; S.spd = 0;
-      alert("町人の支持が0%になり打ちこわし一揆で敗北しました！");
-      break;
-    }
-    if (S.pop < S.maxP && S.f >= 25 && S.h >= 25) {
-      S.pop = Math.min(S.maxP, S.pop + Math.max(150, Math.floor((S.maxP - S.pop) * (0.01 + S.sup / 4000))));
-    }
-    if (S.riv) {
-      S.riv.forEach(function(r) { r.p = Math.floor(r.p * (S.y < 1800 ? r.r1 : r.r2)); });
-    }
+    if (S.sup <= 0) { S.over = true; S.spd = 0; alert("町人の支持が0%になり打ちこわし一揆で敗北しました！"); break; }
+    if (S.pop < S.maxP && S.f >= 25 && S.h >= 25) S.pop = Math.min(S.maxP, S.pop + Math.max(150, Math.floor((S.maxP - S.pop) * (0.01 + S.sup / 4000))));
+    if (S.riv) S.riv.forEach(function(r) { r.p = Math.floor(r.p * (S.y < 1800 ? r.r1 : r.r2)); });
     S.m++;
     if (S.m > 12) {
       S.m = 1; S.y++;
@@ -887,14 +924,11 @@ setInterval(function() {
         S.hist.push({y:S.y, p:S.pop, l:lon ? lon.p : 0, b:bei ? bei.p : 0, g:S.gold, m:S.mil, s:S.sup});
       }
       try { localStorage.setItem("edo_auto", JSON.stringify(S)); } catch (e) {}
-      if (!S.inf && S.y >= S.ty) {
-        S.spd = 0; S.inf = true;
-        alert("祝・" + S.y + "年到達！最終人口：" + S.pop.toLocaleString() + "人");
-        break;
-      }
+      if (!S.inf && S.y >= S.ty) { S.spd = 0; S.inf = true; alert("祝・" + S.y + "年到達！最終人口：" + S.pop.toLocaleString() + "人"); break; }
     }
     if (typeof checkAch === "function") checkAch();
   }
   if (typeof ui === "function") ui();
-}, 600);
+}, 500);
 </script>
+
