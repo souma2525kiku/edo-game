@@ -733,6 +733,41 @@ setInterval(function() {
     draw();
   }
 }, 250);
+(function() {
+  const c = document.getElementById("cv");
+  if (!c) return;
+  const g = c.getContext("2d");
+  setInterval(function() {
+    if (document.getElementById("game").style.display === "none") return;
+    c.width = c.parentElement.clientWidth || 340;
+    c.height = 340;
+    g.fillStyle = "#1b3b2b";
+    g.fillRect(0, 0, c.width, c.height);
+    if (bg && bg.width > 0) {
+      g.drawImage(bg, cam.x || 0, cam.y || 0, bg.width * (cam.z || 1), bg.height * (cam.z || 1));
+    }
+    if (S && S.grid) {
+      for (let y = 0; y < GH; y++) {
+        if (!S.grid[y]) continue;
+        for (let x = 0; x < GW; x++) {
+          let cell = S.grid[y][x];
+          if (!cell || !BLD[cell.id]) continue;
+          let ts = TS * (cam.z || 1);
+          let px = (cam.x || 0) + x * ts, py = (cam.y || 0) + y * ts;
+          g.fillStyle = BLD[cell.id].col;
+          g.fillRect(px + 1, py + 1, ts - 2, ts - 2);
+          if ((cam.z || 1) >= 1.1) {
+            g.fillStyle = "#fff";
+            g.font = "bold 8px sans-serif";
+            g.fillText(BLD[cell.id].n, px + 2, py + ts / 2);
+          }
+        }
+      }
+    }
+  }, 150);
+})();
+
+  
 </script>
 </body>
 </html>
