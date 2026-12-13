@@ -767,7 +767,36 @@ setInterval(function() {
   }, 150);
 })();
 
-  
+  window.addEventListener("load", function() {
+  setTimeout(function() {
+    if (typeof S !== "undefined" && S.grid && S.grid.length > 0) {
+      bg.width = GW * TS; bg.height = GH * TS;
+      const cx = GW >> 1, cy = GH >> 1;
+      for (let y = 0; y < GH; y++) {
+        for (let x = 0; x < GW; x++) {
+          let px = x * TS, py = y * TS, t = 0;
+          if (Math.sin(x * 0.28 + y * 0.19) + Math.cos(x * 0.14 - y * 0.3) > 1.15) t = 1;
+          if (S.city === "edo" && (x + y > GW + GH - 30 || Math.abs(x - (cx + 8)) <= 1 || y === cy - 5)) t = 2;
+          if (S.city === "osaka" && (x < 13 || Math.abs(y - (cy - 7)) <= 1 || y === cy + 5)) t = 2;
+          if (S.city === "nagoya" && (y > GH - 11 || x === cx - 3 || x === cx - 12)) t = 2;
+          if (Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1) t = 4;
+          ter[y][x] = t;
+          bgc.fillStyle = t === 2 ? ((x + y) % 2 ? "#0c4a6e" : "#0e5a84") : t === 4 ? "#f8fafc" : t === 1 ? "#1b3b2b" : "#224634";
+          bgc.fillRect(px, py, TS, TS);
+          if (t === 1) { bgc.fillStyle = "#14532d"; bgc.beginPath(); bgc.arc(px + 10, py + 11, 6, 0, Math.PI * 2); bgc.fill(); }
+          if (t === 4) { bgc.fillStyle = "#1e293b"; bgc.beginPath(); bgc.moveTo(px + TS / 2, py + 3); bgc.lineTo(px + TS - 4, py + 14); bgc.lineTo(px + 4, py + 14); bgc.fill(); }
+          bgc.strokeStyle = "rgba(255,255,255,0.08)";
+          bgc.strokeRect(px, py, TS, TS);
+        }
+      }
+      rstCam(); draw();
+    }
+  }, 300);
+});
+document.getElementById("start-btn").addEventListener("click", function() {
+  setTimeout(function() { window.dispatchEvent(new Event("load")); }, 100);
+});
+
 </script>
 </body>
 </html>
