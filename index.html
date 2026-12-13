@@ -796,6 +796,16 @@ setInterval(function() {
 document.getElementById("start-btn").addEventListener("click", function() {
   setTimeout(function() { window.dispatchEvent(new Event("load")); }, 100);
 });
+setInterval(function() {
+  var b = document.getElementById("html-map-board");
+  if (b) b.remove();
+  var c = document.getElementById("cv");
+  if (c) c.style.display = "block";
+  if (typeof S !== "undefined" && S.spd > 0 && !S.over && typeof step === "function") {
+    var loops = S.spd === 10 ? 5 : S.spd === 5 ? 3 : S.spd === 2 ? 2 : 1;
+    for (var i = 0; i < loops; i++) step();
+  }
+}, 600);
 
 </script>
 </body>
