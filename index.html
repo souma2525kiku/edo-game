@@ -848,3 +848,55 @@ setInterval(function() {
   }
 }, 120);
 </script>
+<script>
+setInterval(function() {
+  var wrap = document.querySelector(".map-wrap");
+  if (!wrap || typeof S === "undefined" || !S.grid || !S.grid.length) return;
+  var board = document.getElementById("html-map-board");
+  if (!board) {
+    var cvEl = document.getElementById("cv");
+    if (cvEl) cvEl.style.display = "none";
+    board = document.createElement("div");
+    board.id = "html-map-board";
+    board.style.cssText = "position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(72,26px);grid-auto-rows:26px;background:#1b3b2b;";
+    wrap.insertBefore(board, wrap.firstChild);
+    for (var y = 0; y < 54; y++) {
+      for (var x = 0; x < 72; x++) {
+        var cell = document.createElement("div");
+        cell.id = "tile-" + x + "-" + y;
+        cell.style.cssText = "width:26px;height:26px;border:1px solid rgba(255,255,255,0.1);font-size:7px;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;overflow:hidden;cursor:pointer;";
+        (function(gx, gy) {
+          cell.onclick = function() { if (typeof tapTile === "function") tapTile(gx, gy); };
+        })(x, y);
+        board.appendChild(cell);
+      }
+    }
+    board.scrollLeft = 750;
+    board.scrollTop = 530;
+  }
+  var cx = 36, cy = 27;
+  var z = (typeof cam !== "undefined" && cam.z) ? cam.z : 1;
+  board.style.transform = "scale(" + z + ")";
+  board.style.transformOrigin = "top left";
+  for (var y = 0; y < 54; y++) {
+    for (var x = 0; x < 72; x++) {
+      var el = document.getElementById("tile-" + x + "-" + y);
+      if (!el) continue;
+      var bData = S.grid[y] && S.grid[y][x];
+      if (bData && typeof BLD !== "undefined" && BLD[bData.id]) {
+        el.style.background = BLD[bData.id].col;
+        el.textContent = z >= 1.1 ? BLD[bData.id].n : "";
+      } else {
+        var isW = (S.city === "edo" && (x + y > 96 || Math.abs(x - 44) <= 1 || y === 22)) ||
+                  (S.city === "osaka" && (x < 13 || Math.abs(y - 20) <= 1 || y === 32)) ||
+                  (S.city === "nagoya" && (y > 43 || x === 33 || x === 24));
+        var isC = (Math.abs(x - cx) <= 1 && Math.abs(y - cy) <= 1);
+        el.style.background = isC ? "#f8fafc" : isW ? "#0c4a6e" : ((x + y) % 2 ? "#1e4231" : "#244c39");
+        el.style.color = isC ? "#0f172a" : "#fff";
+        el.textContent = (x === cx && y === cy && z >= 0.95) ? (S.cname + "城") : "";
+      }
+    }
+  }
+}, 300);
+</script>
+
