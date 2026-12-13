@@ -117,94 +117,143 @@
         <span id="map-title">古地図：江戸（城・川・海・街道）</span>
         <span id="mode-badge" style="color:#38bdf8;font-size:0.76rem;">建造選択中：長屋</span>
       </div>
-      <div class="map-wrapper">
-ドラッグで移動 / 拡大ボタンで地名・建物名表示
-
-－縮小
-100%
-＋拡大
-全体
-
-
-
-空き地に5棟まとめて建造
-15棟まとめて建造
-選択種をまとめて強化
-全施設をまとめて強化
-撤去モード切替
-
-
-
-
-瓦版・都市動向
-造船技術：第一段階（和船）
-
-
-
-1600年 1月
-(目標:1868年)
-
-
-
-一時停止
-1倍速
-2倍速
-5倍速
-10倍速
-
-
-税率：低税（支持上昇）
-税率：標準（均衡）
-税率：重税（収入増・支持減）
-税率：苛斂誅求（超収入・支持激減）
-
-
-
-
-御金蔵（資金）6,000 両月収 +0 / 維持 -0
-総人口 / 収容上限60,000 人収容上限 80,000 人
-町人の支持（0%で一揆敗北）82%
-総兵力 / 世界順位兵 600 / 世界 18位世界1位: 北京 (70万人)
-
-
-世界順位30傑
-詳細推移グラフ
-外交・軍備・造船
-建物効果一覧表
-実績図鑑 (0)
-記録・読込
-
-都市基盤・五分野の状況
-
-食料供給60%
-衛生環境60%
-治安維持60%
-文化・教育50%
-防災・海防力55%
-
-普請・建設メニュー
-
-すべて表示
-住居・商業
-インフラ・循環
-教育・文化・医療
-軍事・防衛・造船
-
-
-
-
-
-詳細情報
-閉じる
-
-        <canvas id="map-canvas"></canvas>
-        <div class="map-hint">ドラッグで移動 / 拡大ボタンで地名・建物名表示</div>
-        <div class="zoom-controls">
-          <button id="btn-zoom-out" class="zoom-btn">－縮小</button>
-          <span id="zoom-label">100%</span>
-          <button id="btn-zoom-in" class="zoom-btn">＋拡大</button>
-          <button id="btn-zoom-reset" class="zoom-btn">全体</button>
+            <div class="map-wrapper">
+                <canvas id="map-canvas"></canvas>
+                <div class="map-hint">ドラッグで移動 / 拡大ボタンで地名・建物名表示</div>
+                <div class="zoom-controls">
+                    <button id="btn-zoom-out" class="zoom-btn">－縮小</button>
+                    <span id="zoom-label">100%</span>
+                    <button id="btn-zoom-in" class="zoom-btn">＋拡大</button>
+                    <button id="btn-zoom-reset" class="zoom-btn">全体</button>
+                </div>
+            </div>
+            <div class="action-toolbar">
+                <button id="btn-batch-5" class="mini-btn gold">空き地に5棟まとめて建造</button>
+                <button id="btn-batch-15" class="mini-btn gold">15棟まとめて建造</button>
+                <button id="btn-up-type" class="mini-btn blue">選択種をまとめて強化</button>
+                <button id="btn-up-all" class="mini-btn blue">全施設をまとめて強化</button>
+                <button id="btn-demolish" class="mini-btn red">撤去モード切替</button>
+            </div>
         </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>瓦版・都市動向</span>
+                <span id="ship-tech-badge" style="color:#38bdf8;font-size:0.75rem;">造船技術：第一段階（和船）</span>
+            </div>
+            <div id="log-box" class="log-box"></div>
+        </div>
+    </div>
+
+    <div>
+        <div class="card">
+            <div class="controls-row">
+                <div>
+                    <div id="date-display" class="stat-val">1600年 1月</div>
+                    <div id="target-display" class="stat-sub">（目標:1868年）</div>
+                </div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <select id="speed-select">
+                        <option value="0">一時停止</option>
+                        <option value="1" selected>1倍速</option>
+                        <option value="2">2倍速</option>
+                        <option value="5">5倍速</option>
+                        <option value="10">10倍速</option>
+                    </select>
+                    <select id="tax-select">
+                        <option value="0.6">税率：低税（支持上昇）</option>
+                        <option value="1.0" selected>税率：標準（均衡）</option>
+                        <option value="1.4">税率：重税（収入増・支持減）</option>
+                        <option value="1.8">税率：苛斂誅求（超収入・支持激減）</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="top-stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">御金蔵（資金）</div>
+                    <div id="gold-display" class="stat-val">6,000 両</div>
+                    <div id="income-display" class="stat-sub">月収 +0 / 維持 -0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">総人口 / 収容上限</div>
+                    <div id="pop-display" class="stat-val">60,000 人</div>
+                    <div id="maxpop-display" class="stat-sub">収容上限 80,000 人</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">町人の支持（0%で一揆敗北）</div>
+                    <div id="support-val" class="stat-val">82%</div>
+                    <div class="gauge-bar-bg"><div id="support-bar" class="gauge-bar-fill" style="width:82%;background:#22c55e;"></div></div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">総兵力 / 世界順位</div>
+                    <div id="mil-rank-display" class="stat-val">兵 600 / 世界 18位</div>
+                    <div id="top1-display" class="stat-sub">世界1位: 北京 (70万人)</div>
+                </div>
+            </div>
+
+            <div class="action-toolbar">
+                <button id="btn-open-rank" class="mini-btn gold">世界順位30傑</button>
+                <button id="btn-open-graph" class="mini-btn blue">詳細推移グラフ</button>
+                <button id="btn-open-dip" class="mini-btn">外交・軍備・造船</button>
+                <button id="btn-open-bld" class="mini-btn">建物効果一覧表</button>
+                <button id="btn-open-ach" class="mini-btn">実績図鑑 (<span id="ach-count">0</span>)</button>
+                <button id="btn-open-save" class="mini-btn">記録・読込</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><span>都市基盤・五分野の状況</span></div>
+            <div class="gauge-list">
+                <div class="gauge-item">
+                    <div class="gauge-head"><span>食料供給</span><span id="food-val">60%</span></div>
+                    <div class="gauge-bar-bg"><div id="food-bar" class="gauge-bar-fill" style="width:60%;background:#22c55e;"></div></div>
+                </div>
+                <div class="gauge-item">
+                    <div class="gauge-head"><span>衛生環境</span><span id="hygiene-val">60%</span></div>
+                    <div class="gauge-bar-bg"><div id="hygiene-bar" class="gauge-bar-fill" style="width:60%;background:#38bdf8;"></div></div>
+                </div>
+                <div class="gauge-item">
+                    <div class="gauge-head"><span>治安維持</span><span id="order-val">60%</span></div>
+                    <div class="gauge-bar-bg"><div id="order-bar" class="gauge-bar-fill" style="width:60%;background:#f59e0b;"></div></div>
+                </div>
+                <div class="gauge-item">
+                    <div class="gauge-head"><span>文化・教育</span><span id="culture-val">50%</span></div>
+                    <div class="gauge-bar-bg"><div id="culture-bar" class="gauge-bar-fill" style="width:50%;background:#a855f7;"></div></div>
+                </div>
+                <div class="gauge-item">
+                    <div class="gauge-head"><span>防災・海防力</span><span id="safety-val">55%</span></div>
+                    <div class="gauge-bar-bg"><div id="safety-bar" class="gauge-bar-fill" style="width:55%;background:#ef4444;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>普請・建設メニュー</span>
+                <select id="cat-filter">
+                    <option value="all">すべて表示</option>
+                    <option value="housing">住居・商業</option>
+                    <option value="infra">インフラ・循環</option>
+                    <option value="culture">教育・文化・医療</option>
+                    <option value="military">軍事・防衛・造船</option>
+                </select>
+            </div>
+            <div id="build-grid" class="build-grid"></div>
+        </div>
+    </div>
+</div>
+
+<div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal-box">
+        <div class="modal-head">
+            <span id="modal-title">詳細情報</span>
+            <button id="modal-close" class="close-btn">閉じる</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+    </div>
+</div>
+
       </div>
       <div class="action-toolbar">
         <button id="btn-batch-5" class="mini-btn gold">空き地に5棟まとめて建造</button>
