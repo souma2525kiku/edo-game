@@ -806,6 +806,47 @@ setInterval(function() {
     for (var i = 0; i < loops; i++) step();
   }
 }, 600);
+setInterval(function() {
+  if (typeof S === "undefined" || S.over || Number(S.spd) === 0) return;
+  if (document.getElementById("game").style.display === "none") return;
+  var loops = Number(S.spd) === 10 ? 5 : Number(S.spd) === 5 ? 3 : Number(S.spd) === 2 ? 2 : 1;
+  for (var i = 0; i < loops; i++) {
+    if (typeof recalc === "function") recalc();
+    S.gold += (typeof netI !== "undefined") ? netI : 150;
+    var sd = S.tax < 0.8 ? 1.4 : S.tax == 1 ? 0.3 : S.tax < 1.6 ? -1.6 : -3.8;
+    var avg = (S.f + S.h + S.o + S.c + S.s) / 5;
+    if (avg >= 70) sd += 0.8; else if (avg < 40) sd -= 1.8;
+    S.sup = Math.max(0, Math.min(100, Number((S.sup + sd).toFixed(1))));
+    if (S.sup <= 0) {
+      S.over = true; S.spd = 0;
+      alert("町人の支持が0%になり打ちこわし一揆で敗北しました！");
+      break;
+    }
+    if (S.pop < S.maxP && S.f >= 25 && S.h >= 25) {
+      S.pop = Math.min(S.maxP, S.pop + Math.max(150, Math.floor((S.maxP - S.pop) * (0.01 + S.sup / 4000))));
+    }
+    if (S.riv) {
+      S.riv.forEach(function(r) { r.p = Math.floor(r.p * (S.y < 1800 ? r.r1 : r.r2)); });
+    }
+    S.m++;
+    if (S.m > 12) {
+      S.m = 1; S.y++;
+      if (S.hist) {
+        var lon = S.riv ? S.riv.find(function(r) { return r.n === "ロンドン"; }) : null;
+        var bei = S.riv ? S.riv.find(function(r) { return r.n === "北京"; }) : null;
+        S.hist.push({y:S.y, p:S.pop, l:lon ? lon.p : 0, b:bei ? bei.p : 0, g:S.gold, m:S.mil, s:S.sup});
+      }
+      try { localStorage.setItem("edo_auto", JSON.stringify(S)); } catch (e) {}
+      if (!S.inf && S.y >= S.ty) {
+        S.spd = 0; S.inf = true;
+        alert("祝・" + S.y + "年到達！最終人口：" + S.pop.toLocaleString() + "人");
+        break;
+      }
+    }
+    if (typeof checkAch === "function") checkAch();
+  }
+  if (typeof ui === "function") ui();
+}, 600);
 
 </script>
 </body>
