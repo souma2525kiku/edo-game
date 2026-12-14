@@ -1106,3 +1106,145 @@ if (typeof origOpenM === "function") {
 }
 </script>
 
+<script>
+var aiComment = "まだ建築が少なすぎて評価に値しない。まずは街の基礎を作れ！";
+
+window.recalc = function() {
+  var mp = 100000;
+  var inc = S.city === "osaka" ? 270 : S.city === "fukuoka" ? 240 : 190;
+  var mnt = 35;
+  var f = S.city === "nagoya" || S.city === "sendai" ? 74 : 65;
+  var h = 62, o = S.city === "kamakura" ? 70 : 62, c = S.city === "kyoto" ? 76 : 56, s = 58;
+  var mil = 600, sp = 0, bk = 0;
+
+  var roads = 0, totalBld = 0, isolatedBld = 0, lvUpCnt = 0;
+  var shrines = 0, trees = 0, waterAdj = 0, variety = {};
+
+  for (var y = 0; y < GH; y++) {
+    for (var x = 0; x < GW; x++) {
+      if (ter[y][x] === 2) trees++;
+      var cell = S.grid[y][x];
+      if (!cell || cell.sub) continue;
+      var b = BLD[cell.id], mu = cell.lv === 1 ? 1 : cell.lv === 2 ? 1.85 : 3.0;
+      var sz = b.sz || 1, t = ter[y][x];
+      var adjRoad = (b.id !== 0 && isRoadNear(x, y, sz));
+      var roadMult = adjRoad ? 1.25 : 1.0;
+      var foodBonus = (t === 1 && b.f > 0) ? 1.35 : 1.0;
+      var waterBonus = isWaterNear(x, y, sz) ? 1.2 : 1.0;
+      var defBonus = (t === 2 && b.mil > 0) ? 1.25 : 1.0;
+
+      mp += Math.floor(b.p * mu * (roadMult > 1 ? 1.1 : 1.0));
+      inc += Math.floor(b.i * mu * waterBonus * roadMult);
+      mnt += Math.floor(b.m * (1 + (cell.lv - 1) * 0.5));
+      f += b.f * foodBonus; h += b.h; o += b.o; c += b.c; s += b.s;
+      mil += Math.floor(b.mil * mu * defBonus);
+      if (b.id === 3) bk += 0.03 * cell.lv;
+      if (b.id === 24) sp += cell.lv;
+      if (b.id === 15) sp += 0.5 * cell.lv;
+
+      if (b.id === 0) {
+        roads++;
+      } else {
+        totalBld++;
+        if (!adjRoad) isolatedBld++;
+        if (cell.lv >= 2) lvUpCnt += (cell.lv - 1);
+      }
+      if (b.id === 17 || b.id === 16 || b.id === 20) shrines += cell.lv;
+      if (waterBonus > 1) waterAdj++;
+      variety[b.id] = (variety[b.id] || 0) + 1;
+    }
+  }
+
+  var ld = Math.floor(S.pop / 160000);
+  f -= ld * 0.85; h -= ld * 0.85; o -= ld * 0.65; s -= ld * 0.55;
+  if (S.tariff === "free") c += 4;
+
+  S.maxP = mp;
+  S.f = Math.max(0, Math.min(100, Math.round(f)));
+  S.h = Math.max(0, Math.min(100, Math.round(h)));
+  S.o = Math.max(0, Math.min(100, Math.round(o)));
+  S.c = Math.max(0, Math.min(100, Math.round(c)));
+  S.s = Math.max(0, Math.min(100, Math.round(s)));
+  S.mil = mil;
+  S.ship = Math.min(5, 1 + Math.floor(sp / 2));
+
+  var ally = Object.values(S.dip).filter(function(d) { return d.st === "同盟"; }).length * 0.08;
+  var tarMult = S.tariff === "high" ? 1.22 : S.tariff === "free" ? 0.92 : 1.0;
+  grsI = Math.floor((inc + Math.floor(S.pop / 500)) * (1 + Math.min(0.85, bk) + ally) * S.tax * tarMult);
+  mntI = mnt;
+  netI = grsI - mntI;
+
+  // --- 辛口AI採点ロジック（1000点満点） ---
+  if (totalBld < 5) {
+    beautyScore = totalBld * 8;
+    aiComment = "AI講評：まだ建築が少なすぎて街と呼べない。まずは道と基本施設を整備せよ。";
+    return;
+  }
+
+  var varCnt = Object.keys(variety).length;
+  var roadRatio = (totalBld - isolatedBld) / totalBld;
+  var treeRatio = trees / (GW * GH);
+
+  // 基礎点（多様性・格調・水辺・強化度）
+  var sVar = Math.min(220, varCnt * 12);
+  var sRoad = Math.floor(roadRatio * 240);
+  var sCulture = Math.min(200, shrines * 10 + Math.floor(S.c * 1.1));
+  var sNature = treeRatio < 0.08 ? 10 : Math.min(160, Math.floor(treeRatio * 600) + Math.min(60, waterAdj * 4));
+  var sRefine = Math.min(180, Math.floor((lvUpCnt / Math.max(1, totalBld)) * 180));
+
+  var rawScore = sVar + sRoad + sCulture + sNature + sRefine;
+
+  // 辛口ペナルティ（容赦ない減点）
+  var penalty = 0;
+  var reasons = [];
+  if (isolatedBld > 0) {
+    penalty += isolatedBld * 6;
+    reasons.push("道に面していない孤立建築が" + isolatedBld + "棟もある（動線設計が甘すぎる）");
+  }
+  if (varCnt < 8) {
+    penalty += (8 - varCnt) * 25;
+    reasons.push("建物の種類が偏りすぎて単調な街並みになっている");
+  }
+  if (S.o < 70 || S.h < 70 || S.s < 70) {
+    penalty += 90;
+    reasons.push("治安・衛生・防災のいずれかが70%未満。見た目だけのハリボテ都市だ");
+  }
+  if (treeRatio < 0.10) {
+    penalty += 80;
+    reasons.push("森林を伐採しすぎて風情も緑もない");
+  }
+  if (lvUpCnt < totalBld * 0.3) {
+    penalty += 50;
+    reasons.push("第1段階の安普請ばかりで建築の格調が足りない");
+  }
+
+  beautyScore = Math.max(0, Math.min(1000, rawScore - penalty));
+
+  if (beautyScore >= 850) {
+    aiComment = "AI講評：【国宝級の名城下町】道・緑・水辺・文化のすべてが高次元で調和した奇跡の都だ！";
+  } else if (beautyScore >= 650) {
+    aiComment = "AI講評：【一流の城下町】見事な街並みだが、まだ細部の洗練に余地がある。" + (reasons[0] || "");
+  } else if (beautyScore >= 400) {
+    aiComment = "AI講評：【凡庸な地方都市】合格点には程遠い。改善点：" + (reasons[0] || "さらなる施設の多様化が必要");
+  } else {
+    aiComment = "AI講評：【落第・雑然とした集落】美意識が感じられない！致命的欠陥：" + (reasons[0] || "一から都市計画を練り直せ");
+  }
+};
+
+var oldOpenM = window.openM;
+window.openM = function(t) {
+  var m = document.getElementById("modal");
+  if (m) m.style.display = "flex";
+  oldOpenM(t);
+  if (t === "card") {
+    var bd = document.getElementById("mbody");
+    if (bd) {
+      var box = document.createElement("div");
+      box.style.cssText = "margin-top:10px;padding:10px;background:#1e1b4b;border:1px solid #818cf8;border-radius:8px;color:#e0e7ff;font-size:12px;line-height:1.6;";
+      box.innerHTML = "<b>🤖 都市計画AI 辛口審査結果：</b><br>" + aiComment;
+      bd.insertBefore(box, bd.lastChild);
+    }
+  }
+};
+</script>
+
