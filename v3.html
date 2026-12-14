@@ -1057,6 +1057,17 @@ setInterval(() => {
 </body>
 </html>
 <script>
+document.getElementById("btn-close-m").onclick = function() {
+  document.getElementById("modal").classList.remove("open");
+};
+document.getElementById("modal").onclick = function(e) {
+  if (e.target === this) {
+    this.classList.remove("open");
+  }
+};
+</script>
+
+<script>
 setInterval(function() {
   if (typeof S === "undefined" || !S.grid || S.grid.length === 0) return;
   if (typeof cam !== "undefined" && !cam.drag && (Math.abs(cam.vx) > 0.2 || Math.abs(cam.vy) > 0.2)) {
