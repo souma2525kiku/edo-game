@@ -1284,3 +1284,38 @@ if (typeof BLD !== "undefined") {
   };
 })();
 </script>
+<script>
+document.addEventListener("click", function(e) {
+  var btn = e.target.closest("button");
+  if (!btn) return;
+  var txt = btn.textContent.trim();
+  var modal = document.getElementById("modal");
+
+  if (txt === "タイトル画面に戻る") {
+    if (modal) { modal.classList.remove("open"); modal.style.display = "none"; }
+    if (typeof S !== "undefined") { S.over = false; S.spd = 0; }
+    var g = document.getElementById("game");
+    var t = document.getElementById("title");
+    if (g) g.style.display = "none";
+    if (t) t.style.display = "flex";
+    return;
+  }
+
+  if (txt === "記録" || txt === "読込" || txt === "削除") {
+    var row = btn.closest(".row");
+    if (!row) return;
+    var label = row.querySelector("b") ? row.querySelector("b").textContent.trim() : "";
+    var key = label === "自動保存" ? "auto" : label;
+    if (!key) return;
+
+    if (txt === "記録" && typeof saveSlot === "function") {
+      saveSlot(key);
+    } else if (txt === "読込" && typeof loadS === "function") {
+      loadS(key);
+      if (modal) { modal.classList.remove("open"); modal.style.display = "none"; }
+    } else if (txt === "削除" && typeof delSlot === "function") {
+      delSlot(key);
+    }
+  }
+}, true);
+</script>
