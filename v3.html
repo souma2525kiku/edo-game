@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>大江戸・八都都市運営伝 Ver.3 決定版</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:sans-serif;background:#0b1120;color:#f8fafc;font-size:13px}
+#title{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px}
+.box{max-width:660px;width:100%;background:#1e293b;border:2px solid #f59e0b;border-radius:12px;padding:16px}
+h1{color:#fcd34d;font-size:1.35rem;text-align:center;margin-bottom:4px}
+.sub{text-align:center;color:#94a3b8;font-size:12px;margin-bottom:10px}
+.lbl{color:#f59e0b;font-weight:bold;margin:10px 0 6px;display:block}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+@media(min-width:520px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opt{background:#162032;border:2px solid #334155;border-radius:8px;padding:7px 4px;text-align:center;cursor:pointer}
+.opt.sel{border-color:#f59e0b;background:rgba(245,158,11,0.2)}
+.btn{width:100%;padding:11px;border:none;border-radius:8px;font-weight:bold;font-size:1rem;cursor:pointer;margin-top:10px;color:#fff;background:#d97706}
+.btn.blue{background:#0284c7;display:none}
+#game{display:none;max-width:1280px;margin:0 auto;padding:6px;gap:6px}
+@media(min-width:860px){#game{grid-template-columns:1.35fr 1fr}}
+.card{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.map-wrap{position:relative;width:100%;height:355px;background:#071318;border-radius:6px;overflow:hidden;border:1px solid #475569;touch-action:none}
+@media(min-width:860px){.map-wrap{height:535px}}
+#cv{width:100%;height:100%;display:block;cursor:grab}
+#fx-banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:20px;font-weight:bold;font-size:12px;color:#fff;background:rgba(15,23,42,0.9);border:1px solid #f59e0b;pointer-events:none;opacity:0;transition:opacity 0.3s;white-space:nowrap;z-index:15}
+#fx-flash{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 0.35s;z-index:12}
+.z-bar{position:absolute;right:6px;bottom:6px;display:flex;gap:3px;background:rgba(15,23,42,0.92);padding:4px;border-radius:6px;z-index:16}
+.mbtn,select{background:#162032;color:#f8fafc;border:1px solid #475569;border-radius:5px;padding:5px 6px;font-size:11.5px;font-weight:bold;cursor:pointer}
+.mbtn.g{border-color:#f59e0b;color:#fcd34d}.mbtn.b{border-color:#38bdf8;color:#38bdf8}.mbtn.r{border-color:#ef4444;color:#fca5a5}.mbtn.p{border-color:#c084fc;color:#e9d5ff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+.sbox{background:#162032;border:1px solid #334155;border-radius:6px;padding:5px 7px}
+.bar-bg{width:100%;height:6px;background:#0f172a;border-radius:3px;overflow:hidden;margin-top:3px}
+.bar{height:100%;transition:0.2s}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-height:205px;overflow-y:auto}
+.bcard{background:#162032;border:2px solid #334155;border-radius:6px;padding:5px;cursor:pointer}
+.bcard.act{border-color:#f59e0b;background:rgba(245,158,11,0.16)}
+.log{background:#0b1322;border:1px solid #334155;border-radius:6px;padding:5px;height:74px;overflow-y:auto;font-size:11px;color:#cbd5e1}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99;align-items:center;justify-content:center;padding:10px}
+.modal.open{display:flex}
+.mbox{background:#1e293b;border:2px solid #f59e0b;border-radius:10px;max-width:720px;width:100%;max-height:88vh;display:flex;flex-direction:column}
+.mhead{padding:10px;background:#162032;display:flex;justify-content:space-between;align-items:center;font-weight:bold;color:#fcd34d}
+.mbody{padding:10px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #334155;padding:5px;text-align:left}
+th{background:#162032;color:#fcd34d}
+</style>
+</head>
+<body>
+<div id="title"><div class="box">
+<h1>大江戸・八都都市運営伝 Ver.3</h1>
+<div class="sub">四季・偉人イベント・大型建築・フリー景観モード搭載 決定版</div>
+<span class="lbl">一、統治する都市（固有地形と特性）</span>
+<div class="grid4" id="c-grp">
+<div class="opt sel" data-c="edo"><b>江戸</b><br><small>関東平野・江戸湾</small></div>
+<div class="opt" data-c="osaka"><b>大坂</b><br><small>水都・商業特化</small></div>
+<div class="opt" data-c="nagoya"><b>名古屋</b><br><small>濃尾平野・食料防衛</small></div>
+<div class="opt" data-c="kyoto"><b>京都</b><br><small>盆地・文化教育特化</small></div>
+<div class="opt" data-c="kamakura"><b>鎌倉</b><br><small>相模湾・門前要衝</small></div>
+<div class="opt" data-c="sendai"><b>仙台</b><br><small>仙台平野・広大農地</small></div>
+<div class="opt" data-c="sapporo"><b>札幌</b><br><small>石狩平野・開拓資源</small></div>
+<div class="opt" data-c="fukuoka"><b>福岡</b><br><small>博多湾・大陸貿易</small></div>
+</div>
+<span class="lbl">二、統治モード・目標年数</span>
+<div class="grid4" id="y-grp">
+<div class="opt" data-y="1610"><b>短期10年</b><br><small>1610年まで</small></div>
+<div class="opt" data-y="1620"><b>短期20年</b><br><small>1620年まで</small></div>
+<div class="opt sel" data-y="1868"><b>史実268年</b><br><small>1868年まで</small></div>
+<div class="opt" data-y="2100"><b>長期500年</b><br><small>2100年まで</small></div>
+<div class="opt" data-y="2600"><b>千年統治</b><br><small>2600年まで</small></div>
+<div class="opt" data-y="3600"><b>二千年統治</b><br><small>3600年まで</small></div>
+<div class="opt" data-y="0"><b>無限モード</b><br><small>期限なし</small></div>
+<div class="opt" data-y="-1" style="border-color:#c084fc"><b>フリー景観</b><br><small>資金無限・美しさ採点</small></div>
+</div>
+<button class="btn" id="start-btn">新たに開府する</button>
+<button class="btn blue" id="cont-btn">前回の続きから再開（自動保存）</button>
+</div></div>
+
+<div id="game">
+<div>
+<div class="card">
+<div class="row">
+<div><b id="m-title" style="color:#fcd34d">航空古地図：江戸</b> <span id="rank-badge" style="background:#b45309;padding:2px 6px;border-radius:4px;font-size:11px">城下町</span></div>
+<span id="mode-txt" style="color:#38bdf8">建造：長屋(1x1)</span>
+</div>
+<div class="map-wrap">
+<canvas id="cv"></canvas>
+<div id="fx-flash"></div>
+<div id="fx-banner"></div>
+<div class="z-bar">
+<button class="mbtn" id="z-all">全体</button>
+<button class="mbtn" id="z-out">－</button>
+<span id="z-lbl" style="padding:4px">100%</span>
+<button class="mbtn" id="z-in">＋</button>
+<button class="mbtn" id="z-max">超拡大</button>
+</div></div>
+<div class="row" style="margin-top:6px;margin-bottom:0">
+<button class="mbtn g" id="b5">5棟建造</button><button class="mbtn g" id="b20">20棟建造</button>
+<button class="mbtn b" id="u-one">選択種強化</button><button class="mbtn b" id="u-all">全施設強化</button>
+<button class="mbtn r" id="del-btn">撤去切替</button>
+</div></div>
+<div class="card"><div class="row"><b style="color:#fcd34d">瓦版・歴史動向</b><span id="ship-txt" style="color:#38bdf8">造船：第一段階</span></div><div class="log" id="log"></div></div>
+</div>
+
+<div>
+<div class="card">
+<div class="row">
+<div><b id="date-txt" style="color:#fcd34d;font-size:15px">1600年1月(冬)</b> <small id="goal-txt">(目標:1868年)</small></div>
+<div style="display:flex;gap:3px;flex-wrap:wrap">
+<select id="spd"><option value="0">停止</option><option value="1" selected>1倍</option><option value="2">2倍</option><option value="5">5倍</option><option value="10">10倍</option></select>
+<select id="tax"><option value="0.7">低税</option><option value="1" selected>標準税</option><option value="1.45">重税</option><option value="1.95">苛斂誅求</option></select>
+<select id="tariff"><option value="high">高関税</option><option value="std" selected>標準関税</option><option value="free">貿易優遇</option></select>
+</div></div>
+<div class="stats">
+<div class="sbox"><small id="gold-lbl">御金蔵</small><div id="gold-txt" style="font-weight:bold">8,000両</div><small id="inc-txt" style="color:#22c55e">+0</small></div>
+<div class="sbox"><small>人口 / 上限</small><div id="pop-txt" style="font-weight:bold">60,000人</div><small id="max-txt">上限 90,000人</small></div>
+<div class="sbox"><small id="sup-lbl">町人の支持（0%敗北）</small><div id="sup-txt" style="font-weight:bold">85%</div><div class="bar-bg"><div class="bar" id="sup-bar" style="width:85%;background:#22c55e"></div></div></div>
+<div class="sbox"><small>兵力 / 世界順位</small><div id="mil-txt" style="font-weight:bold">兵600 / 18位</div><small id="top-txt">1位:北京(70万)</small></div>
+</div>
+<div class="row" style="margin-bottom:0">
+<button class="mbtn p" id="btn-help">遊び方</button>
+<button class="mbtn g" id="btn-card">戦績カード</button>
+<button class="mbtn g" id="btn-rank">順位30傑</button>
+<button class="mbtn b" id="btn-graph">詳細グラフ</button>
+<button class="mbtn r" id="btn-dip">列強外交</button>
+<button class="mbtn" id="btn-bld">建物表</button>
+<button class="mbtn" id="btn-ach">実績(<span id="ach-n">0</span>)</button>
+<button class="mbtn" id="btn-save">記録・削除</button>
+</div></div>
+
+<div class="card"><div class="stats" style="margin-bottom:0">
+<div class="sbox">食料(不足で餓死) <b id="f-v">65%</b><div class="bar-bg"><div class="bar" id="f-b" style="width:65%;background:#eab308"></div></div></div>
+<div class="sbox">衛生 <b id="h-v">60%</b><div class="bar-bg"><div class="bar" id="h-b" style="width:60%;background:#38bdf8"></div></div></div>
+<div class="sbox">治安(低いと犯罪) <b id="o-v">62%</b><div class="bar-bg"><div class="bar" id="o-b" style="width:62%;background:#a855f7"></div></div></div>
+<div class="sbox">教育文化(人口成長) <b id="c-v">55%</b><div class="bar-bg"><div class="bar" id="c-b" style="width:55%;background:#ec4899"></div></div></div>
+<div class="sbox" style="grid-column:span 2">防災・海防 <b id="s-v">58%</b><div class="bar-bg"><div class="bar" id="s-b" style="width:58%;background:#ef4444"></div></div></div>
+</div></div>
+
+<div class="card"><div class="row"><b style="color:#fcd34d">普請メニュー（道＋全26種・サイズ別）</b>
+<select id="cat-f"><option value="all">すべて</option><option value="liv">道・住居・商業</option><option value="inf">インフラ・農林水</option><option value="cul">教育・文化・医療</option><option value="mil">軍事・海防・造船</option></select>
+</div><div class="bgrid" id="bgrid"></div></div>
+</div>
+</div>
+<div class="modal" id="modal"><div class="mbox"><div class="mhead"><span id="mhead">詳細</span><button class="mbtn" id="btn-close-m">閉じる</button></div><div class="mbody" id="mbody"></div></div></div>
+<script>
+const BLD = new Array(
+  {id:0,sz:1,cat:"liv",n:"石畳・街道",cost:40,m:1,p:120,i:12,f:0,h:1,o:2,c:1,s:2,mil:0,w:0,col:"#94a3b8",d:"【1x1】道。隣接建物の商業収入と景観美を向上"},
+  {id:1,sz:1,cat:"liv",n:"長屋",cost:120,m:4,p:2800,i:22,f:-2,h:-2,o:-1,c:0,s:-2,mil:0,w:0,col:"#d97706",d:"【1x1】基本住居。人口上限を大きく増やす"},
+  {id:2,sz:2,cat:"liv",n:"大店・呉服屋",cost:520,m:18,p:1600,i:135,f:0,h:-1,o:2,c:3,s:-1,mil:0,w:0,col:"#f59e0b",d:"【2x2】大商家。商業収入を大幅増加"},
+  {id:3,sz:2,cat:"liv",n:"両替商",cost:950,m:35,p:500,i:220,f:0,h:0,o:3,c:2,s:0,mil:0,w:0,col:"#eab308",d:"【2x2】金融拠点。全体税収効率を底上げ"},
+  {id:4,sz:2,cat:"liv",n:"米会所",cost:1200,m:42,p:650,i:280,f:10,h:0,o:2,c:1,s:0,mil:0,w:0,col:"#ca8a04",d:"【2x2】相場取引所。資金と食料流通を拡大"},
+  {id:5,sz:2,cat:"inf",n:"新田開発",cost:260,m:6,p:400,i:24,f:34,h:0,o:0,c:0,s:0,mil:0,w:0,col:"#65a30d",d:"【2x2・農地推奨】広大な水田で食料を大量生産"},
+  {id:6,sz:2,cat:"inf",n:"漁港・魚河岸",cost:380,m:12,p:550,i:75,f:28,h:-1,o:0,c:1,s:0,mil:30,w:1,col:"#0284c7",d:"【2x2・水辺専用】食料と商業収入を大きく増加"},
+  {id:7,sz:1,cat:"inf",n:"玉川上水",cost:350,m:12,p:280,i:14,f:2,h:22,o:1,c:0,s:6,mil:0,w:0,col:"#0ea5e9",d:"【1x1】上水道。衛生と消火力を大幅改善"},
+  {id:8,sz:1,cat:"inf",n:"下肥回収所",cost:260,m:8,p:220,i:30,f:18,h:18,o:0,c:0,s:0,mil:0,w:0,col:"#4d7c0f",d:"【1x1】循環施設。衛生と食料を同時改善"},
+  {id:9,sz:2,cat:"inf",n:"廻船問屋",cost:560,m:20,p:750,i:105,f:28,h:0,o:0,c:2,s:0,mil:80,w:1,col:"#0369a1",d:"【2x2・水辺専用】海運拠点。食料と貿易収入増"},
+  {id:10,sz:3,cat:"inf",n:"大御蔵・備蓄庫",cost:650,m:18,p:250,i:30,f:36,h:3,o:4,c:0,s:12,mil:0,w:0,col:"#78716c",d:"【3x3】巨大倉庫群。飢饉・餓死を強力に防ぐ"},
+  {id:11,sz:2,cat:"inf",n:"関所・宿場町",cost:500,m:16,p:700,i:90,f:5,h:0,o:16,c:4,s:5,mil:160,w:0,col:"#a16207",d:"【2x2】交通の要衝。物流収入と治安を同時強化"},
+  {id:12,sz:1,cat:"cul",n:"寺子屋",cost:280,m:10,p:350,i:16,f:0,h:2,o:7,c:20,s:1,mil:0,w:0,col:"#9333ea",d:"【1x1】庶民の学び舎。教育文化と人口成長向上"},
+  {id:13,sz:2,cat:"cul",n:"藩校・昌平坂",cost:820,m:28,p:600,i:45,f:0,h:4,o:14,c:34,s:4,mil:120,w:0,col:"#7e22ce",d:"【2x2】高等教育機関。文化・治安・行政効率向上"},
+  {id:14,sz:2,cat:"cul",n:"養生所",cost:600,m:22,p:650,i:12,f:0,h:30,o:4,c:8,s:3,mil:0,w:0,col:"#10b981",d:"【2x2】大医療施設。疫病を防ぎ人口増加を促進"},
+  {id:15,sz:2,cat:"cul",n:"蘭学塾",cost:880,m:32,p:450,i:42,f:2,h:16,o:3,c:30,s:5,mil:130,w:0,col:"#6366f1",d:"【2x2】西洋科学。技術・造船・医療水準を高める"},
+  {id:16,sz:3,cat:"cul",n:"歌舞伎座・芝居町",cost:950,m:30,p:1200,i:140,f:0,h:-1,o:3,c:34,s:-1,mil:0,w:0,col:"#ec4899",d:"【3x3】大娯楽街。支持率・文化・景観美を大きく上昇"},
+  {id:17,sz:2,cat:"cul",n:"大社・仏閣",cost:540,m:14,p:500,i:38,f:0,h:3,o:14,c:22,s:6,mil:0,w:0,col:"#f43f5e",d:"【2x2】信仰と庭園の拠点。治安・景観美・支持を向上"},
+  {id:18,sz:1,cat:"mil",n:"町火消し",cost:320,m:14,p:280,i:8,f:0,h:1,o:9,c:1,s:28,mil:100,w:0,col:"#ef4444",d:"【1x1】消防組織。大火の被害を大幅軽減"},
+  {id:19,sz:2,cat:"mil",n:"奉行所",cost:540,m:18,p:400,i:30,f:0,h:3,o:30,c:3,s:12,mil:240,w:0,col:"#64748b",d:"【2x2】警察・司法拠点。治安維持と犯罪・一揆抑止"},
+  {id:20,sz:2,cat:"mil",n:"大名屋敷",cost:720,m:24,p:1100,i:60,f:-2,h:2,o:18,c:6,s:10,mil:520,w:0,col:"#475569",d:"【2x2】武家屋敷街。兵力・治安・景観美を確保"},
+  {id:21,sz:2,cat:"mil",n:"大練兵所",cost:880,m:34,p:550,i:0,f:-4,h:-1,o:14,c:0,s:16,mil:1100,w:0,col:"#dc2626",d:"【2x2】軍事演習場。総兵力を大きく増強"},
+  {id:22,sz:2,cat:"mil",n:"反射炉・大砲廠",cost:1150,m:42,p:500,i:50,f:0,h:-4,o:5,c:4,s:16,mil:1450,w:0,col:"#b91c1c",d:"【2x2】近代製鉄・大砲製造。兵力と海防力を飛躍強化"},
+  {id:23,sz:2,cat:"mil",n:"品川お台場",cost:950,m:30,p:300,i:0,f:0,h:0,o:8,c:0,s:34,mil:1050,w:1,col:"#991b1b",d:"【2x2・水辺専用】海上砲台。外国艦隊の襲来を撃退"},
+  {id:24,sz:3,cat:"mil",n:"大型造船所",cost:1450,m:50,p:800,i:95,f:5,h:-2,o:3,c:6,s:14,mil:1500,w:1,col:"#2563eb",d:"【3x3・水辺専用】巨大ドック。造船技術と外洋艦隊育成"},
+  {id:25,sz:3,cat:"mil",n:"五稜郭・星形要塞",cost:1850,m:60,p:900,i:35,f:0,h:0,o:24,c:6,s:42,mil:2400,w:0,col:"#7f1d1d",d:"【3x3】難攻不落の近代星形要塞。圧倒的兵力と防衛力"}
+);
+
+const RIVALS = new Array(
+  {n:"北京",c:"清国",p:650000,r1:1.0009,r2:1.0018},{n:"ロンドン",c:"英国",p:200000,r1:1.0024,r2:1.0055},
+  {n:"パリ",c:"仏国",p:240000,r1:1.0018,r2:1.0042},{n:"イスタンブール",c:"オスマン",p:620000,r1:1.0003,r2:1.0012},
+  {n:"ニューヨーク",c:"米国",p:15000,r1:1.0050,r2:1.0088},{n:"広州",c:"清国",p:330000,r1:1.0015,r2:1.0024},
+  {n:"ウィーン",c:"墺国",p:60000,r1:1.0026,r2:1.0044},{n:"ベルリン",c:"独国",p:25000,r1:1.0034,r2:1.0058},
+  {n:"サンクトペテルブルク",c:"露国",p:10000,r1:1.0052,r2:1.0050},{n:"モスクワ",c:"露国",p:100000,r1:1.0022,r2:1.0042},
+  {n:"ナポリ",c:"伊国",p:260000,r1:1.0010,r2:1.0022},{n:"ローマ",c:"伊国",p:110000,r1:1.0012,r2:1.0030},
+  {n:"マドリード",c:"西国",p:80000,r1:1.0016,r2:1.0032},{n:"アムステルダム",c:"蘭国",p:65000,r1:1.0024,r2:1.0032},
+  {n:"カイロ",c:"埃国",p:230000,r1:1.0006,r2:1.0026},{n:"デリー",c:"印度",p:360000,r1:1.0009,r2:1.0024},
+  {n:"コルカタ",c:"印度",p:30000,r1:1.0044,r2:1.0052},{n:"ムンバイ",c:"印度",p:20000,r1:1.0042,r2:1.0058},
+  {n:"蘇州",c:"清国",p:460000,r1:1.0011,r2:1.0016},{n:"南京",c:"清国",p:410000,r1:1.0010,r2:1.0017},
+  {n:"杭州",c:"清国",p:350000,r1:1.0011,r2:1.0018},{n:"京都（他領）",c:"日本",p:270000,r1:1.0008,r2:1.0014},
+  {n:"大坂（他領）",c:"日本",p:150000,r1:1.0019,r2:1.0022},{n:"ソウル",c:"朝鮮",p:180000,r1:1.0008,r2:1.0018},
+  {n:"リスボン",c:"葡国",p:130000,r1:1.0010,r2:1.0022},{n:"フィラデルフィア",c:"米国",p:10000,r1:1.0048,r2:1.0070},
+  {n:"シカゴ",c:"米国",p:5000,r1:1.0038,r2:1.0095},{n:"マンチェスター",c:"英国",p:20000,r1:1.0040,r2:1.0068},
+  {n:"リオデジャネイロ",c:"伯国",p:15000,r1:1.0036,r2:1.0058}
+);
+
+const NATIONS = new Array(
+  {id:"uk",n:"大英帝国（ロンドン）",ci:1,p:6200,g:1.012},{id:"qing",n:"大清帝国（北京）",ci:0,p:7400,g:1.005},
+  {id:"us",n:"アメリカ合衆国",ci:4,p:4200,g:1.014},{id:"fr",n:"フランス王国（パリ）",ci:2,p:5600,g:1.010},
+  {id:"ru",n:"ロシア帝国",ci:8,p:5400,g:1.010},{id:"nl",n:"オランダ王国",ci:13,p:3800,g:1.008},
+  {id:"es",n:"スペイン帝国",ci:12,p:4500,g:1.007},{id:"ot",n:"オスマン帝国",ci:3,p:5800,g:1.006},
+  {id:"kr",n:"李氏朝鮮（漢城）",ci:23,p:3100,g:1.005},{id:"in",n:"ムガル・インド",ci:15,p:5000,g:1.007}
+);
+
+const HEROES = new Array(
+  {n:"徳川家康",t:"天下普請の号令",d:"「江戸の町割りをさらに広げよ！」",a1:"新田と街道を整備(+3000両・食料+10)",a2:"軍備を増強(兵力+1500)",ef:1},
+  {n:"徳川吉宗",t:"享保の改革と目安箱",d:"「町人の声に耳を傾け、養生所を建てよ」",a1:"目安箱を設置(支持率+12%・治安+8)",a2:"新田奨励(+2500両・食料+12)",ef:2},
+  {n:"平賀源内",t:"エレキテルと蘭学発明",d:"「西洋の知恵を取り入れ、国を富ませましょうぞ！」",a1:"産業技術へ投資(教育文化+15・+2000両)",a2:"新式兵器を研究(兵力+1200・造船強化)",ef:3},
+  {n:"伊能忠敬",t:"大日本沿海輿地全図",d:"「正確な地図の完成により海運と防衛が飛躍します」",a1:"海図を海運に活用(+3500両・文化+10)",a2:"海防測量に活用(防災海防+15・兵力+800)",ef:4},
+  {n:"杉田玄白",t:"解体新書の刊行",d:"「最新の蘭方医学で疫病から民を救います」",a1:"医療普及を支援(衛生+18・人口+8000人)",a2:"医学塾を開設(教育文化+14・衛生+10)",ef:5},
+  {n:"ペリー提督",t:"黒船艦隊・浦賀来航",d:"「開国と通商条約の締結を要求する！」",a1:"堂々と通商交渉(+4000両・文化+12)",a2:"海防陣地で威嚇対抗(兵力+2000・支持+8%)",ef:6},
+  {n:"坂本龍馬",t:"海援隊と船中八策",d:"「日本を今一度せんたくいたし申し候！」",a1:"海援隊と貿易振興(+4500両・支持+10%)",a2:"海軍操練所を支援(兵力+2500・文化+10)",ef:7},
+  {n:"勝海舟",t:"咸臨丸と海軍伝習所",d:"「これからは近代海軍と造船の時代です」",a1:"造船技術を強化(兵力+2200・海防+12)",a2:"江戸無血開城の知恵(治安+15・支持+12%)",ef:8}
+);
+
+const ACHS = new Array(
+  {id:"p10",n:"十万石の都",d:"人口10万達成"},{id:"p50",n:"五十万都市",d:"人口50万達成"},
+  {id:"p100",n:"百万都市の覇者",d:"人口100万達成"},{id:"p300",n:"産業革命超え",d:"人口300万達成"},
+  {id:"p500",n:"五百万巨城",d:"人口500万達成"},{id:"p1000",n:"千万都市の神話",d:"人口1000万達成"},
+  {id:"r1",n:"世界一の都",d:"世界ランキング1位"},{id:"g10k",n:"豪商の蔵",d:"資金1万両突破"},
+  {id:"g100k",n:"天下の財宝",d:"資金10万両突破"},{id:"b30",n:"広がる町並み",d:"建物30棟建設"},
+  {id:"b150",n:"見渡す屋根瓦",d:"建物150棟建設"},{id:"b500",n:"大平野開拓",d:"建物500棟建設"},
+  {id:"up1",n:"普請の極意",d:"建物を段階強化"},{id:"upMax",n:"最高峰の建築",d:"第三段階を20棟保有"},
+  {id:"sup95",n:"名君の誉れ",d:"支持率95%達成"},{id:"mil5k",n:"天下無双の軍",d:"総兵力5,000突破"},
+  {id:"mil50k",n:"世界最強防衛",d:"総兵力50,000突破"},{id:"ship5",n:"黒船超え艦隊",d:"造船技術第五段階"},
+  {id:"ally3",n:"万国友好の盟主",d:"3カ国以上と同盟"},{id:"war1",n:"海を越えた勝利",d:"遠征戦争に勝利"},
+  {id:"y1868",n:"歴史完走",d:"1868年到達"},{id:"y2100",n:"未来の都",d:"2100年到達"}
+);
+const GW = 160, GH = 115, TS = 24;
+let S = {
+  city:"edo", cname:"江戸", y:1600, m:1, ty:1868, spd:1, gold:8000, tax:1, tariff:"std",
+  pop:60000, maxP:90000, sup:85, f:65, h:60, o:62, c:55, s:58,
+  mil:600, ship:1, wins:0, inf:false, free:false, over:false, sel:1, del:false,
+  grid:new Array(), dip:{}, riv:new Array(), hist:new Array(), ach:{}, logs:new Array()
+};
+let cam = {x:0,y:0,z:1,vx:0,vy:0,drag:false,moved:false,lx:0,ly:0};
+let ter = new Array(), lbls = new Array(), bg = document.createElement("canvas"), bgc = bg.getContext("2d");
+let fxObj = null;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+
+function initMap(c) {
+  ter = new Array();
+  for (let y = 0; y < GH; y++) {
+    let row = new Array();
+    for (let x = 0; x < GW; x++) row.push(0);
+    ter.push(row);
+  }
+  lbls = new Array();
+  const cx = GW >> 1, cy = GH >> 1;
+
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      let n = Math.sin(x * 0.14 + y * 0.11) + Math.cos(x * 0.08 - y * 0.17);
+      if (n > 1.25) ter[y][x] = 2;
+      else if (n < -0.55) ter[y][x] = 1;
+    }
+  }
+
+  if (c === "edo") {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (x + y > GW + GH - 58 + Math.sin(y * 0.15) * 4) ter[y][x] = 3;
+    for (let y = 0; y < GH; y++) { let rx = cx + 16 + Math.floor(Math.sin(y * 0.1) * 4); for (let d = -1; d <= 2; d++) if (rx + d < GW) ter[y][rx + d] = 3; }
+    for (let x = 0; x <= cx + 16; x++) { let ry = cy - 10 + Math.floor(Math.cos(x * 0.08) * 2); ter[ry][x] = 3; }
+    for (let x = 0; x < cx - 2; x++) if (ter[cy][x] !== 3) ter[cy][x] = 4;
+    lbls = [{t:"江戸城",x:cx,y:cy-3,k:5},{t:"隅田川",x:cx+16,y:cy-18,k:3},{t:"神田川",x:cx-24,y:cy-10,k:3},{t:"江戸湾",x:GW-24,y:GH-16,k:3},{t:"東海道",x:cx-22,y:cy,k:4}];
+  } else if (c === "osaka") {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (x < 28 + Math.sin(y * 0.15) * 4) ter[y][x] = 3;
+    for (let x = 25; x < GW; x++) { let ry = cy - 14 + Math.floor(Math.sin(x * 0.09) * 3); ter[ry][x] = 3; ter[ry + 1][x] = 3; if (x < cx + 26) ter[cy + 10][x] = 3; }
+    for (let x = cx + 6; x < GW; x++) if (ter[cy][x] !== 3) ter[cy][x] = 4;
+    lbls = [{t:"大坂城",x:cx+5,y:cy-3,k:5},{t:"淀川",x:cx+24,y:cy-14,k:3},{t:"大坂湾",x:14,y:cy,k:3},{t:"道頓堀",x:cx,y:cy+10,k:3},{t:"京街道",x:cx+28,y:cy,k:4}];
+  } else if (c === "nagoya") {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (y > GH - 24 + Math.cos(x * 0.12) * 3 && x < GW - 24) ter[y][x] = 3;
+    for (let y = 0; y < GH - 22; y++) { ter[y][cx - 5] = 3; if (cx - 24 >= 0) { ter[y][cx - 24] = 3; ter[y][cx - 23] = 3; } }
+    for (let x = 0; x < GW; x++) if (ter[cy + 14][x] !== 3) ter[cy + 14][x] = 4;
+    lbls = [{t:"名古屋城",x:cx,y:cy-3,k:5},{t:"堀川",x:cx-5,y:cy+10,k:3},{t:"庄内川",x:cx-24,y:cy-16,k:3},{t:"伊勢湾",x:cx-15,y:GH-12,k:3},{t:"濃尾平野",x:cx+26,y:cy-12,k:1}];
+  } else if (c === "kyoto") {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (x < 16 || x > GW - 16 || y < 14 || y > GH - 14) ter[y][x] = 2;
+    for (let y = 14; y < GH - 14; y++) { ter[y][cx + 10] = 3; ter[y][cx - 14] = 3; }
+    for (let x = 16; x < GW - 16; x++) if (ter[cy + 6][x] !== 3) ter[cy + 6][x] = 4;
+    lbls = [{t:"二条城・御所",x:cx,y:cy-3,k:5},{t:"鴨川",x:cx+10,y:cy-14,k:3},{t:"桂川",x:cx-14,y:cy+12,k:3},{t:"東山連峰",x:GW-10,y:cy,k:2},{t:"三条通",x:cx-20,y:cy+6,k:4}];
+  } else if (c === "kamakura") {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (y > GH - 28 + Math.sin(x * 0.14) * 4) ter[y][x] = 3;
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (y < 22 || x < 22 || x > GW - 22) if (ter[y][x] !== 3) ter[y][x] = 2;
+    for (let y = 20; y < GH - 26; y++) ter[y][cx + 4] = 3;
+    lbls = [{t:"鶴岡八幡宮",x:cx,y:cy-3,k:5},{t:"相模湾",x:cx,y:GH-14,k:3},{t:"滑川",x:cx+4,y:cy+8,k:3},{t:"切通の山々",x:cx-28,y:16,k:2}];
+  } else if (c === "sendai") {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (x > GW - 30 + Math.cos(y * 0.14) * 4) ter[y][x] = 3;
+    for (let x = 0; x < GW - 28; x++) { let ry = cy + 8 + Math.floor(Math.sin(x * 0.1) * 3); ter[ry][x] = 3; ter[ry + 1][x] = 3; }
+    for (let y = 0; y < GH; y++) if (ter[y][cx - 8] !== 3) ter[y][cx - 8] = 4;
+    lbls = [{t:"仙台城（青葉城）",x:cx,y:cy-3,k:5},{t:"広瀬川",x:cx-16,y:cy+8,k:3},{t:"太平洋",x:GW-15,y:cy,k:3},{t:"奥州街道",x:cx-8,y:cy-20,k:4}];
+  } else if (c === "sapporo") {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (y < 18 + Math.sin(x * 0.12) * 3) ter[y][x] = 3;
+    for (let y = 16; y < GH; y++) { let rx = cx + 6 + Math.floor(Math.cos(y * 0.1) * 3); ter[y][rx] = 3; }
+    for (let x = 0; x < GW; x++) if (ter[cy][x] !== 3) ter[cy][x] = 4;
+    lbls = [{t:"開拓使本庁",x:cx,y:cy-3,k:5},{t:"豊平川",x:cx+6,y:cy+14,k:3},{t:"石狩湾",x:cx,y:9,k:3},{t:"石狩大平原",x:cx-28,y:cy-14,k:1}];
+  } else {
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (y < 24 + Math.cos(x * 0.13) * 4) ter[y][x] = 3;
+    for (let y = 22; y < GH; y++) { ter[y][cx - 4] = 3; ter[y][cx + 14] = 3; }
+    for (let x = 0; x < GW; x++) if (ter[cy + 8][x] !== 3) ter[cy + 8][x] = 4;
+    lbls = [{t:"福岡城",x:cx,y:cy-3,k:5},{t:"博多湾",x:cx,y:12,k:3},{t:"那珂川",x:cx-4,y:cy+14,k:3},{t:"長崎街道",x:cx+22,y:cy+8,k:4}];
+  }
+
+  for (let dy = -2; dy <= 2; dy++) {
+    for (let dx = -2; dx <= 2; dx++) {
+      ter[cy + dy][cx + dx] = (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) ? 5 : 3;
+    }
+  }
+
+  bg.width = GW * TS; bg.height = GH * TS;
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      let px = x * TS, py = y * TS, t = ter[y][x];
+      if (t === 3) {
+        let deep = (x > 2 && x < GW - 3 && y > 2 && y < GH - 3 && ter[y - 1][x] === 3 && ter[y + 1][x] === 3 && ter[y][x - 1] === 3 && ter[y][x + 1] === 3);
+        bgc.fillStyle = deep ? "#083344" : "#0e7490";
+        bgc.fillRect(px, py, TS, TS);
+        bgc.strokeStyle = "rgba(186,230,253,0.22)";
+        bgc.beginPath(); bgc.moveTo(px + 3, py + 12); bgc.quadraticCurveTo(px + 12, py + 9, px + 21, py + 12); bgc.stroke();
+      } else if (t === 4) {
+        bgc.fillStyle = "#785a3c"; bgc.fillRect(px, py, TS, TS);
+        bgc.fillStyle = "#a1805b"; bgc.fillRect(px + 3, py + 3, TS - 6, TS - 6);
+      } else if (t === 5) {
+        bgc.fillStyle = "#64748b"; bgc.fillRect(px, py, TS, TS);
+        bgc.fillStyle = "#f8fafc"; bgc.fillRect(px + 3, py + 3, TS - 6, TS - 6);
+        bgc.fillStyle = "#1e293b"; bgc.beginPath(); bgc.moveTo(px + TS / 2, py + 2); bgc.lineTo(px + TS - 3, py + 13); bgc.lineTo(px + 3, py + 13); bgc.fill();
+      } else if (t === 2) {
+        bgc.fillStyle = "#143d29"; bgc.fillRect(px, py, TS, TS);
+        bgc.fillStyle = "#0f2e1f"; bgc.beginPath(); bgc.arc(px + 8, py + 9, 6, 0, 6.28); bgc.arc(px + 17, py + 16, 5, 0, 6.28); bgc.fill();
+        bgc.fillStyle = "#166534"; bgc.beginPath(); bgc.arc(px + 7, py + 8, 4.5, 0, 6.28); bgc.arc(px + 16, py + 15, 4, 0, 6.28); bgc.fill();
+      } else if (t === 1) {
+        bgc.fillStyle = (x + y) % 2 ? "#365314" : "#3f6212"; bgc.fillRect(px, py, TS, TS);
+        bgc.strokeStyle = "rgba(190,242,100,0.18)"; bgc.strokeRect(px + 3, py + 3, TS - 6, TS - 6);
+      } else {
+        bgc.fillStyle = (x + y) % 2 ? "#1e4632" : "#234f39"; bgc.fillRect(px, py, TS, TS);
+      }
+      bgc.strokeStyle = "rgba(255,255,255,0.05)"; bgc.strokeRect(px, py, TS, TS);
+    }
+  }
+}
+
+function draw() {
+  const r = cv.parentElement.getBoundingClientRect();
+  if (r.width > 0 && (cv.width !== Math.floor(r.width) || cv.height !== Math.floor(r.height))) {
+    cv.width = Math.floor(r.width); cv.height = Math.floor(r.height);
+  }
+  const w = cv.width, h = cv.height;
+  ctx.fillStyle = "#071318"; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.translate(cam.x, cam.y); ctx.scale(cam.z, cam.z);
+  ctx.drawImage(bg, 0, 0);
+
+  if (S.m >= 3 && S.m <= 5) { ctx.fillStyle = "rgba(244,114,182,0.08)"; ctx.fillRect(0, 0, GW * TS, GH * TS); }
+  else if (S.m >= 9 && S.m <= 11) { ctx.fillStyle = "rgba(234,88,12,0.11)"; ctx.fillRect(0, 0, GW * TS, GH * TS); }
+  else if (S.m === 12 || S.m <= 2) { ctx.fillStyle = "rgba(224,242,254,0.16)"; ctx.fillRect(0, 0, GW * TS, GH * TS); }
+
+  const sx = Math.max(0, Math.floor(-cam.x / (TS * cam.z)) - 3);
+  const ex = Math.min(GW - 1, Math.ceil((w - cam.x) / (TS * cam.z)));
+  const sy = Math.max(0, Math.floor(-cam.y / (TS * cam.z)) - 3);
+  const ey = Math.min(GH - 1, Math.ceil((h - cam.y) / (TS * cam.z)));
+
+  for (let y = sy; y <= ey; y++) {
+    for (let x = sx; x <= ex; x++) {
+      const cell = S.grid[y] && S.grid[y][x];
+      if (!cell || cell.sub) continue;
+      const b = BLD[cell.id], bw = TS * b.sz, px = x * TS, py = y * TS;
+      if (b.id === 0) {
+        ctx.fillStyle = cell.lv > 1 ? "#cbd5e1" : "#94a3b8";
+        ctx.fillRect(px + 1, py + 1, TS - 2, TS - 2);
+        ctx.strokeStyle = "rgba(15,23,42,0.35)"; ctx.strokeRect(px + 2, py + 2, TS - 4, TS - 4);
+        continue;
+      }
+      ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.fillRect(px + 3, py + 4, bw - 4, bw - 4);
+      ctx.fillStyle = b.col; ctx.fillRect(px + 2, py + 2, bw - 4, bw - 4);
+      ctx.strokeStyle = cell.lv === 3 ? "#fde047" : cell.lv === 2 ? "#38bdf8" : "rgba(255,255,255,0.8)";
+      ctx.lineWidth = cell.lv > 1 ? 2.2 : 1.2; ctx.strokeRect(px + 2, py + 2, bw - 4, bw - 4);
+      if (cam.z >= (b.sz > 1 ? 0.65 : 1.05)) {
+        let lh = Math.max(9, Math.min(14, bw * 0.28));
+        ctx.fillStyle = "rgba(15,23,42,0.84)"; ctx.fillRect(px + 2, py + bw - lh - 2, bw - 4, lh);
+        let fs = Math.min(11, lh - 2); ctx.font = "bold " + fs + "px sans-serif";
+        while (ctx.measureText(b.n).width > bw - 6 && fs > 4) { fs -= 0.4; ctx.font = "bold " + fs + "px sans-serif"; }
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(b.n, px + bw / 2, py + bw - lh / 2 - 2);
+      }
+    }
+  }
+
+  if (fxObj && Date.now() < fxObj.until) {
+    let fx = fxObj.x * TS, fy = fxObj.y * TS;
+    ctx.fillStyle = fxObj.col; ctx.beginPath(); ctx.arc(fx, fy, 26, 0, 6.28); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+ctx.fillText(fxObj.txt, fx, fy + 4);
+}
+if (cam.z >= 0.5) {
+lbls.forEach(l => {
+let lx = l.x * TS + TS / 2, ly = l.y * TS + TS / 2;
+let fz = Math.max(10, Math.round(11 / Math.max(0.6, cam.z * 0.85)));
+ctx.font = "bold " + fz + "px sans-serif";
+let tw = ctx.measureText(l.t).width + 10;
+ctx.fillStyle = l.k === 5 ? "rgba(180,83,9,0.9)" : l.k === 3 ? "rgba(7,89,133,0.88)" : "rgba(30,41,59,0.86)";
+ctx.fillRect(lx - tw / 2, ly - fz * 0.75, tw, fz * 1.5);
+ctx.strokeStyle = "#fcd34d"; ctx.lineWidth = 1; ctx.strokeRect(lx - tw / 2, ly - fz * 0.75, tw, fz * 1.5);
+ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(l.t, lx, ly);
+});
+}
+ctx.restore();
+}
+   function isWaterNear(x, y, sz) {
+  for (let dy = -1; dy <= sz; dy++) {
+    for (let dx = -1; dx <= sz; dx++) {
+      let ny = y + dy, nx = x + dx;
+      if (ny >= 0 && ny < GH && nx >= 0 && nx < GW && ter[ny][nx] === 3) return true;
+    }
+  }
+  return false;
+}
+
+function isRoadNear(x, y, sz) {
+  for (let dy = -1; dy <= sz; dy++) {
+    for (let dx = -1; dx <= sz; dx++) {
+      if (dx >= 0 && dx < sz && dy >= 0 && dy < sz) continue;
+      let ny = y + dy, nx = x + dx;
+      if (ny >= 0 && ny < GH && nx >= 0 && nx < GW) {
+        if (ter[ny][nx] === 4) return true;
+        let c = S.grid[ny] && S.grid[ny][nx];
+        if (c && c.id === 0) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function canB(x, y, b) {
+  let sz = b.sz || 1;
+  if (x < 0 || x + sz > GW || y < 0 || y + sz > GH) return false;
+  for (let dy = 0; dy < sz; dy++) {
+    for (let dx = 0; dx < sz; dx++) {
+      if (S.grid[y + dy][x + dx] || ter[y + dy][x + dx] >= 3) return false;
+    }
+  }
+  if (b.w && !isWaterNear(x, y, sz)) return false;
+  return true;
+}
+
+function placeB(x, y, b) {
+  let sz = b.sz || 1;
+  for (let dy = 0; dy < sz; dy++) {
+    for (let dx = 0; dx < sz; dx++) {
+      if (dx === 0 && dy === 0) S.grid[y][x] = {id:b.id, lv:1};
+      else S.grid[y + dy][x + dx] = {sub:1, ox:x, oy:y};
+    }
+  }
+}
+
+function removeB(x, y) {
+  let cell = S.grid[y][x];
+  if (!cell) return;
+  let ox = cell.sub ? cell.ox : x, oy = cell.sub ? cell.oy : y;
+  let root = S.grid[oy][ox];
+  if (!root) return;
+  let b = BLD[root.id], sz = b.sz || 1;
+  if (!S.free) S.gold += Math.floor(b.cost * 0.45);
+  for (let dy = 0; dy < sz; dy++) {
+    for (let dx = 0; dx < sz; dx++) {
+      if (oy + dy < GH && ox + dx < GW) S.grid[oy + dy][ox + dx] = null;
+    }
+  }
+}
+
+function showFx(text, color, mapTxt, mx, my) {
+  const b = document.getElementById("fx-banner");
+  const f = document.getElementById("fx-flash");
+  if (b && f) {
+    b.textContent = text; b.style.borderColor = color; b.style.opacity = "1";
+    f.style.background = color; f.style.opacity = "0.24";
+    setTimeout(() => { f.style.opacity = "0"; }, 350);
+    setTimeout(() => { b.style.opacity = "0"; }, 2600);
+  }
+  if (mapTxt) {
+    fxObj = {txt:mapTxt, x:mx || (GW >> 1), y:my || (GH >> 1), col:color, until:Date.now() + 3000};
+  }
+}
+
+function tapTile(x, y) {
+  if (S.over) return;
+  if (S.del) {
+    if (S.grid[y][x]) { removeB(x, y); recalc(); ui(); }
+    return;
+  }
+  if (S.grid[y][x]) {
+    let cell = S.grid[y][x];
+    let ox = cell.sub ? cell.ox : x, oy = cell.sub ? cell.oy : y;
+    let c = S.grid[oy][ox], b = BLD[c.id], uc = Math.floor(b.cost * (c.lv === 1 ? 1.4 : 2.0));
+    if (c.lv < 3 && (S.free || S.gold >= uc)) {
+      if (!S.free) S.gold -= uc;
+      c.lv++;
+      log(b.n + "を第" + (c.lv === 2 ? "二" : "三") + "段階へ強化！");
+      recalc(); ui();
+    }
+    return;
+  }
+  let b = BLD[S.sel];
+  if (!canB(x, y, b)) { log(b.w ? "川や海のすぐ隣にのみ建造できます" : "敷地が足りないか建造不可の地形です"); return; }
+  if (!S.free && S.gold < b.cost) { log("資金が不足しています"); return; }
+  if (!S.free) S.gold -= b.cost;
+  placeB(x, y, b);
+  recalc(); ui();
+}
+
+function batchB(n) {
+  if (S.over) return;
+  let b = BLD[S.sel], cx = GW >> 1, cy = GH >> 1, arr = new Array();
+  for (let y = 0; y < GH; y += (b.sz || 1)) {
+    for (let x = 0; x < GW; x += (b.sz || 1)) {
+      if (canB(x, y, b)) arr.push({x:x, y:y, d:Math.hypot(x - cx, y - cy)});
+    }
+  }
+  arr.sort((a, z) => a.d - z.d);
+  let cnt = 0;
+  for (let p of arr) {
+    if (cnt >= n || (!S.free && S.gold < b.cost)) break;
+    if (!canB(p.x, p.y, b)) continue;
+    if (!S.free) S.gold -= b.cost;
+    placeB(p.x, p.y, b);
+    cnt++;
+  }
+  if (cnt) { log(b.n + "を" + cnt + "棟まとめて建造！"); recalc(); ui(); }
+}
+
+function batchU(onlySel) {
+  if (S.over) return;
+  let cnt = 0;
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      let c = S.grid[y][x];
+      if (!c || c.sub || c.lv >= 3 || (onlySel && c.id !== S.sel)) continue;
+      let uc = Math.floor(BLD[c.id].cost * (c.lv === 1 ? 1.4 : 2.0));
+      if (S.free || S.gold >= uc) { if (!S.free) S.gold -= uc; c.lv++; cnt++; }
+    }
+  }
+  if (cnt) { log(cnt + "棟まとめて強化！"); recalc(); ui(); }
+}
+
+let netI = 0, grsI = 0, mntI = 0, beautyScore = 0;
+function recalc() {
+  let mp = 100000;
+  let inc = S.city === "osaka" ? 270 : S.city === "fukuoka" ? 240 : 190;
+  let mnt = 35;
+  let f = S.city === "nagoya" || S.city === "sendai" ? 74 : 65;
+  let h = 62, o = S.city === "kamakura" ? 70 : 62, c = S.city === "kyoto" ? 76 : 56, s = 58;
+  let mil = 600, sp = 0, bk = 0;
+  let roads = 0, shrines = 0, trees = 0, waterAdj = 0, variety = {};
+
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      if (ter[y][x] === 2) trees++;
+      let cell = S.grid[y][x];
+      if (!cell || cell.sub) continue;
+      let b = BLD[cell.id], mu = cell.lv === 1 ? 1 : cell.lv === 2 ? 1.85 : 3.0;
+      let sz = b.sz || 1, t = ter[y][x];
+      let roadMult = (b.id !== 0 && isRoadNear(x, y, sz)) ? 1.25 : 1.0;
+      let foodBonus = (t === 1 && b.f > 0) ? 1.35 : 1.0;
+      let waterBonus = isWaterNear(x, y, sz) ? 1.2 : 1.0;
+      let defBonus = (t === 2 && b.mil > 0) ? 1.25 : 1.0;
+
+      mp += Math.floor(b.p * mu * (roadMult > 1 ? 1.1 : 1.0));
+      inc += Math.floor(b.i * mu * waterBonus * roadMult);
+      mnt += Math.floor(b.m * (1 + (cell.lv - 1) * 0.5));
+      f += b.f * foodBonus; h += b.h; o += b.o; c += b.c; s += b.s;
+      mil += Math.floor(b.mil * mu * defBonus);
+      if (b.id === 3) bk += 0.03 * cell.lv;
+      if (b.id === 24) sp += cell.lv;
+      if (b.id === 15) sp += 0.5 * cell.lv;
+      if (b.id === 0) roads++;
+      if (b.id === 17 || b.id === 16 || b.id === 20) shrines += cell.lv;
+      if (waterBonus > 1) waterAdj++;
+      variety[b.id] = 1;
+    }
+  }
+
+  let ld = Math.floor(S.pop / 160000);
+  f -= ld * 0.85; h -= ld * 0.85; o -= ld * 0.65; s -= ld * 0.55;
+  if (S.tariff === "free") c += 4;
+
+  S.maxP = mp;
+  S.f = Math.max(0, Math.min(100, Math.round(f)));
+  S.h = Math.max(0, Math.min(100, Math.round(h)));
+  S.o = Math.max(0, Math.min(100, Math.round(o)));
+  S.c = Math.max(0, Math.min(100, Math.round(c)));
+  S.s = Math.max(0, Math.min(100, Math.round(s)));
+  S.mil = mil;
+  S.ship = Math.min(5, 1 + Math.floor(sp / 2));
+
+  let ally = Object.values(S.dip).filter(d => d.st === "同盟").length * 0.08;
+  let tarMult = S.tariff === "high" ? 1.22 : S.tariff === "free" ? 0.92 : 1.0;
+  grsI = Math.floor((inc + Math.floor(S.pop / 500)) * (1 + Math.min(0.85, bk) + ally) * S.tax * tarMult);
+  mntI = mnt;
+  netI = grsI - mntI;
+
+  let varScore = Object.keys(variety).length * 18;
+  let roadScore = Math.min(200, roads * 4);
+  let shrineScore = Math.min(240, shrines * 15);
+  let natureScore = Math.min(160, Math.floor(trees / 25) + waterAdj * 6);
+  let statScore = Math.floor((S.c + S.o + S.h) * 0.8);
+  beautyScore = Math.min(1000, varScore + roadScore + shrineScore + natureScore + statScore);
+}
+function triggerHero() {
+  const h = HEROES[Math.floor(Math.random() * HEROES.length)];
+  S.spd = 0;
+  document.getElementById("spd").value = "0";
+  const m = document.getElementById("modal"), hd = document.getElementById("mhead"), bd = document.getElementById("mbody");
+  m.classList.add("open");
+  hd.textContent = "★歴史偉人来訪：" + h.n + "（" + h.t + "）";
+  bd.innerHTML = "<div style='padding:10px;background:#0f172a;border-radius:8px;margin-bottom:10px;line-height:1.6'><b>" + h.n + "</b><br>" + h.d + "</div>" +
+    "<button class='btn' style='margin-top:4px' onclick='pickHero(" + h.ef + ",1)'>" + h.a1 + "</button>" +
+    "<button class='btn' style='background:#0284c7;margin-top:8px' onclick='pickHero(" + h.ef + ",2)'>" + h.a2 + "</button>";
+}
+
+function pickHero(ef, ch) {
+  if (ef === 1) { if (ch === 1) { S.gold += 3000; S.f = Math.min(100, S.f + 10); } else { S.mil += 1500; } }
+  else if (ef === 2) { if (ch === 1) { S.sup = Math.min(100, S.sup + 12); S.o = Math.min(100, S.o + 8); } else { S.gold += 2500; S.f = Math.min(100, S.f + 12); } }
+  else if (ef === 3) { if (ch === 1) { S.c = Math.min(100, S.c + 15); S.gold += 2000; } else { S.mil += 1200; S.ship = Math.min(5, S.ship + 1); } }
+  else if (ef === 4) { if (ch === 1) { S.gold += 3500; S.c = Math.min(100, S.c + 10); } else { S.s = Math.min(100, S.s + 15); S.mil += 800; } }
+  else if (ef === 5) { if (ch === 1) { S.h = Math.min(100, S.h + 18); S.pop = Math.min(S.maxP, S.pop + 8000); } else { S.c = Math.min(100, S.c + 14); S.h = Math.min(100, S.h + 10); } }
+  else if (ef === 6) { if (ch === 1) { S.gold += 4000; S.c = Math.min(100, S.c + 12); } else { S.mil += 2000; S.sup = Math.min(100, S.sup + 8); } }
+  else if (ef === 7) { if (ch === 1) { S.gold += 4500; S.sup = Math.min(100, S.sup + 10); } else { S.mil += 2500; S.c = Math.min(100, S.c + 10); } }
+  else { if (ch === 1) { S.mil += 2200; S.s = Math.min(100, S.s + 12); } else { S.o = Math.min(100, S.o + 15); S.sup = Math.min(100, S.sup + 12); } }
+  log("【偉人助言】策を実行し都市が大きく発展しました！");
+  S.spd = 1; document.getElementById("spd").value = "1";
+  closeM(); ui();
+}
+
+function showGameOver(reason) {
+  S.over = true; S.spd = 0;
+  document.getElementById("spd").value = "0";
+  const m = document.getElementById("modal"), hd = document.getElementById("mhead"), bd = document.getElementById("mbody");
+  m.classList.add("open");
+  hd.textContent = "【御家断絶・ゲームオーバー】";
+  bd.innerHTML = "<div style='text-align:center;padding:12px'><h2 style='color:#ef4444;margin-bottom:8px'>" + reason + "</h2>" +
+    "<p style='margin-bottom:12px;color:#cbd5e1'>到達年：" + S.y + "年 / 最終人口：" + S.pop.toLocaleString() + "人</p>" +
+    "<button class='btn' onclick='backToTitle()'>最初の画面に戻ってリスタートする</button></div>";
+}
+
+function backToTitle() {
+  closeM();
+  S.over = false; S.spd = 0;
+  document.getElementById("game").style.display = "none";
+  document.getElementById("title").style.display = "flex";
+}
+
+function step() {
+  if (S.over || S.spd === 0) return;
+  recalc();
+  if (!S.free) S.gold += netI;
+
+  let sd = S.tax < 0.8 ? 1.4 : S.tax === 1 ? 0.35 : S.tax < 1.6 ? -1.5 : -3.6;
+  let avg = (S.f + S.h + S.o + S.c + S.s) / 5;
+  if (avg >= 70) sd += 0.8; else if (avg < 40) sd -= 1.6;
+
+  if (!S.free && S.o < 40) {
+    let crimeLoss = Math.floor((40 - S.o) * 15);
+    S.gold = Math.max(0, S.gold - crimeLoss);
+    sd -= (40 - S.o) * 0.09;
+    if (Math.random() < 0.15) {
+      log("【治安悪化・盗賊横行】犯罪が多発し御金蔵から" + crimeLoss + "両が奪われ支持低下！");
+      showFx("治安悪化・盗賊横行！", "#a855f7", "盗賊出現", (GW >> 1) + 6, (GH >> 1) + 4);
+    }
+  }
+
+  S.sup = S.free ? 100 : Math.max(0, Math.min(100, Number((S.sup + sd).toFixed(1))));
+  if (!S.free && S.sup <= 0) {
+    showGameOver("町人の支持が0%になり、打ちこわし一揆により統治が崩壊しました！");
+    return;
+  }
+
+  if (!S.free && S.f < 30) {
+    let starve = Math.max(300, Math.floor(S.pop * ((30 - S.f) * 0.0015)));
+    S.pop = Math.max(5000, S.pop - starve);
+    S.sup = Math.max(0, Number((S.sup - 1.3).toFixed(1)));
+    if (Math.random() < 0.25) {
+      log("【食料欠乏・餓死発生】米不足により" + starve.toLocaleString() + "人が餓死しました！");
+      showFx("食料不足により餓死発生！", "#ef4444");
+    }
+    if (S.sup <= 0) { showGameOver("飢饉と支持崩壊により御家断絶となりました！"); return; }
+  } else if (S.pop < S.maxP && (S.free || S.h >= 25)) {
+    let eduMult = 0.65 + (S.c / 100) * 1.15;
+    let baseRate = 0.026 + (S.sup / 100) * 0.022;
+    let addP = Math.max(480, Math.floor((S.maxP - S.pop) * baseRate * eduMult));
+    S.pop = Math.min(S.maxP, S.pop + addP);
+  }
+
+  S.riv.forEach(r => { r.p = Math.floor(r.p * (S.y < 1800 ? r.r1 : r.r2)); });
+
+  if (!S.free && Math.random() < 0.085) {
+    let ev = Math.floor(Math.random() * 6);
+    if (ev === 0) {
+      let d = Math.max(120, Math.floor(1600 * (1 - S.s / 110)));
+      S.gold -= d;
+      log("【大火発生】火災発生！防災力で被害を" + d + "両に抑えました。");
+      showFx("大火発生！町火消し出動！", "#f97316", "大火", (GW >> 1) - 5, (GH >> 1) + 3);
+    } else if (ev === 1) {
+      let d = S.h >= 75 ? 0 : Math.floor(S.pop * 0.016);
+      S.pop -= d;
+      log(d ? "【疫病流行】衛生悪化により" + d.toLocaleString() + "人が倒れました。" : "【疫病阻止】養生所と上水の衛生管理が流行を防ぎました！");
+      showFx(d ? "疫病流行！" : "医療水準により疫病を完全阻止！", d ? "#ef4444" : "#10b981");
+    } else if (ev === 2) {
+      let ok = S.mil + S.ship * 750 >= 1400 + Math.max(0, (S.y - 1750) * 24);
+      S.gold += ok ? 1600 : -1600;
+      log(ok ? "【黒船艦隊来航】海防力と大砲で威嚇を退け通商条約(+1600両)！" : "【黒船威嚇】海防力不足で賠償金1600両を支払いました！");
+      showFx(ok ? "黒船艦隊を撃退！" : "黒船来航・砲撃威嚇！", ok ? "#38bdf8" : "#ef4444", "黒船来航", (GW >> 1) + 12, (GH >> 1) + 10);
+    } else if (ev === 3) {
+      let tarBonus = S.tariff === "high" ? 1.35 : S.tariff === "free" ? 1.15 : 1.0;
+      let g = Math.floor((1000 + S.c * 15) * tarBonus);
+      S.gold += g;
+      log("【南蛮・清国貿易】取引大盛況で+" + g + "両の貿易利益！");
+      showFx("外国貿易船が入港！+" + g + "両", "#eab308");
+    } else if (ev === 4) {
+      let n1 = NATIONS[Math.floor(Math.random() * NATIONS.length)];
+      let n2 = NATIONS[Math.floor(Math.random() * NATIONS.length)];
+      if (n1.id !== n2.id) {
+        let act = Math.floor(Math.random() * 3);
+        if (act === 0) {
+          S.dip[n1.id].pen += 450; S.riv[n1.ci].p = Math.floor(S.riv[n1.ci].p * 0.94);
+          log("【世界情勢】" + n1.n + "が" + n2.n + "と激戦！国力を消耗しました。");
+          showFx("列強戦争：" + n1.n + " vs " + n2.n, "#f43f5e");
+        } else if (act === 1) {
+          S.dip[n1.id].pen -= 550;
+          log("【世界情勢】" + n1.n + "が軍備大拡張を断行し戦力が急増！");
+        } else {
+          S.riv[n1.ci].p = Math.floor(S.riv[n1.ci].p * 1.015);
+          log("【世界情勢】" + n1.n + "と" + n2.n + "が同盟を結び経済成長。");
+        }
+      }
+    } else {
+      triggerHero();
+    }
+  }
+
+  S.m++;
+  if (S.m > 12) {
+    S.m = 1; S.y++;
+    let lon = S.riv.find(r => r.n === "ロンドン"), bei = S.riv.find(r => r.n === "北京"), ny = S.riv.find(r => r.n === "ニューヨーク");
+    S.hist.push({y:S.y, p:S.pop, l:lon ? lon.p : 0, b:bei ? bei.p : 0, n:ny ? ny.p : 0, g:S.gold, m:S.mil, s:S.sup});
+    if (S.hist.length > 400) S.hist.shift();
+    try { localStorage.setItem("edo_v3_auto", JSON.stringify(S)); } catch (e) {}
+    if (!S.inf && !S.free && S.y >= S.ty) {
+      S.spd = 0; S.inf = true;
+      document.getElementById("spd").value = "0";
+      openM("card");
+    }
+  }
+  checkAch(); ui();
+}
+function checkAch() {
+  let bCnt = 0, lv3Cnt = 0;
+  for (let y = 0; y < GH; y++) {
+    for (let x = 0; x < GW; x++) {
+      let c = S.grid[y][x];
+      if (c && !c.sub) { bCnt++; if (c.lv === 3) lv3Cnt++; }
+    }
+  }
+  let rk = getRank(), myR = rk.findIndex(i => i.me) + 1;
+  let allies = Object.values(S.dip).filter(d => d.st === "同盟").length;
+  let cond = {
+    p10:S.pop>=100000, p50:S.pop>=500000, p100:S.pop>=1000000, p300:S.pop>=3000000,
+    p500:S.pop>=5000000, p1000:S.pop>=10000000, r1:myR===1, g10k:S.gold>=10000,
+    g100k:S.gold>=100000, b30:bCnt>=30, b150:bCnt>=150, b500:bCnt>=500,
+    up1:lv3Cnt>=1, upMax:lv3Cnt>=20, sup95:S.sup>=95, mil5k:S.mil>=5000,
+    mil50k:S.mil>=50000, ship5:S.ship>=5, ally3:allies>=3, war1:S.wins>=1,
+    y1868:S.y>=1868, y2100:S.y>=2100
+  };
+  ACHS.forEach(a => {
+    if (cond[a.id] && !S.ach[a.id]) {
+      S.ach[a.id] = 1;
+      log("【実績達成】「" + a.n + "」を獲得しました！");
+      showFx("実績解除：" + a.n + "！", "#f59e0b");
+    }
+  });
+}
+
+function getRank() {
+  let list = S.riv.map(r => ({n:r.n, c:r.c, p:r.p, me:false}));
+  list.push({n:S.cname + "（自領）", c:"日本", p:S.pop, me:true});
+  return list.sort((a, b) => b.p - a.p);
+}
+
+function getTitleRank() {
+  if (S.pop >= 5000000) return "世界帝国首都";
+  if (S.pop >= 1000000) return "百万メガシティ";
+  if (S.pop >= 300000) return "天下の台所";
+  if (S.pop >= 100000) return "大城下町";
+  return "城下町";
+}
+
+function doDip(id, act) {
+  let d = S.dip[id], n = NATIONS.find(x => x.id === id);
+  let mp = Math.floor(S.mil * (1 + (S.ship - 1) * 0.25));
+  let ep = Math.max(1200, Math.floor(n.p * Math.pow(n.g, Math.max(0, S.y - 1600) / 4)) - d.pen);
+  if (act === "ally") {
+    if (!S.free && S.gold < 2500) { log("同盟資金2500両が不足しています"); return; }
+    if (!S.free) S.gold -= 2500;
+    d.st = "同盟";
+    log(n.n + "と同盟を締結しました！");
+  } else if (act === "truce") {
+    if (!S.free && S.gold < 1200) { log("停戦資金1200両が不足しています"); return; }
+    if (!S.free) S.gold -= 1200;
+    d.st = "停戦";
+    log(n.n + "と停戦協定を結びました");
+  } else if (act === "atk") {
+    if (mp <= 0) { log("兵力が不足しています"); return; }
+    if (mp >= ep * 0.9) {
+      let loot = Math.floor(3000 + ep * 0.65);
+      if (!S.free) S.gold += loot;
+      S.wins++; d.pen += 1200; d.st = "停戦";
+      S.riv[n.ci].p = Math.floor(S.riv[n.ci].p * 0.92);
+      log(n.n + "への遠征に大勝利！戦利品+" + loot + "両を獲得！");
+      showFx(n.n + "に勝利！+" + loot + "両", "#22c55e");
+    } else {
+      let loss = Math.floor(S.mil * 0.25);
+      S.mil = Math.max(100, S.mil - loss); d.pen += 250;
+      log(n.n + "との戦いで兵" + loss + "を損耗しました");
+      showFx(n.n + "との交戦で損耗", "#ef4444");
+    }
+  }
+  recalc(); ui(); openM("dip");
+}
+
+let gMode = "pop";
+function renderGraph() {
+  const bd = document.getElementById("mbody");
+  bd.innerHTML = "<div class='row'><button class='mbtn g' onclick=\"gMode='pop';renderGraph()\">人口推移</button><button class='mbtn b' onclick=\"gMode='gold';renderGraph()\">資金・兵力</button><button class='mbtn' onclick=\"gMode='sup';renderGraph()\">支持率</button></div><canvas id='gcv' width='620' height='240' style='width:100%;background:#0b1322;border:1px solid #334155'></canvas>";
+  const gc = document.getElementById("gcv").getContext("2d"), h = S.hist;
+  if (h.length < 2) return;
+  let series = gMode === "pop"
+    ? [{k:"p",col:"#f59e0b"},{k:"l",col:"#38bdf8"},{k:"b",col:"#ef4444"},{k:"n",col:"#22c55e"}]
+    : gMode === "gold" ? [{k:"g",col:"#eab308"},{k:"m",col:"#f43f5e"}] : [{k:"s",col:"#38bdf8"}];
+  let mx = Math.max(100, ...h.flatMap(d => series.map(s => d[s.k] || 0)));
+  gc.strokeStyle = "#334155"; gc.beginPath(); gc.moveTo(24, 215); gc.lineTo(596, 215); gc.stroke();
+  series.forEach(item => {
+    gc.strokeStyle = item.col; gc.lineWidth = 2; gc.beginPath();
+    h.forEach((d, i) => {
+      let x = 24 + (572 * i) / (h.length - 1);
+      let y = 215 - (190 * (d[item.k] || 0)) / mx;
+      if (i === 0) gc.moveTo(x, y); else gc.lineTo(x, y);
+    });
+    gc.stroke();
+  });
+}
+
+function openM(t) {
+  const m = document.getElementById("modal"), hd = document.getElementById("mhead"), bd = document.getElementById("mbody");
+  m.classList.add("open");
+  if (t === "help") {
+    hd.textContent = "遊び方・都市運営ガイド";
+    bd.innerHTML = "<div style='line-height:1.7;font-size:12.5px'>" +
+      "<p style='margin-bottom:8px'><b style='color:#fcd34d'>① 最初の進め方：</b>まず「長屋」で人口上限を増やし、「新田開発（2x2）」で食料を、「大店・両替商（2x2）」で資金を増やしましょう。「石畳・街道（1x1）」の隣に建物を置くと収入が1.25倍になります。</p>" +
+      "<p style='margin-bottom:8px'><b style='color:#38bdf8'>② 5つの指標と敗北条件：</b><b>食料</b>が30%未満になると餓死が発生し、<b>治安</b>が40%未満になると盗賊が出ます。<b>教育文化</b>が高いほど人口が急増します。<b>町人の支持が0%</b>になると一揆でゲームオーバーです。</p>" +
+      "<p style='margin-bottom:8px'><b style='color:#c084fc'>③ フリー景観モード：</b>タイトル画面で「フリー景観」を選ぶと資金無限＆餓死なしで、美しい城下町を作って<b>景観美スコア（1000点満点）</b>を極めることができます。</p>" +
+      "<p><b style='color:#22c55e'>④ 拡大と強化：</b>地図上の建物をもう一度タップすると第2・第3段階へ強化できます。</p></div>";
+  } else if (t === "card") {
+    let rk = getRank(), myR = rk.findIndex(i => i.me) + 1;
+    let dev = Math.min(99, Math.floor(45 + Math.log10(Math.max(10000, S.pop)) * 7 + (31 - Math.min(30, myR)) * 0.5));
+    hd.textContent = "★ 統治戦績カード（称号：" + getTitleRank() + "）";
+    bd.innerHTML = "<div style='background:#0f172a;border:2px solid #f59e0b;border-radius:10px;padding:12px;line-height:1.8'>" +
+      "<h3 style='color:#fcd34d;text-align:center;margin-bottom:6px'>" + S.cname + "（" + S.y + "年現在）</h3>" +
+      "<div>・都市称号：<b>" + getTitleRank() + "</b></div>" +
+      "<div>・総人口：<b>" + S.pop.toLocaleString() + "人</b>（世界 <b>" + myR + "位</b>）</div>" +
+      "<div>・総合都市偏差値：<b>" + dev + "</b></div>" +
+      "<div>・景観美スコア：<b>" + beautyScore + " / 1000点</b></div>" +
+      "<div>・総兵力 / 外交勝利：<b>" + S.mil.toLocaleString() + "兵 / " + S.wins + "勝</b></div>" +
+      "</div>" +
+      (S.inf ? "<button class='btn' style='margin-top:10px' onclick='closeM();S.spd=1;document.getElementById(\"spd\").value=\"1\";'>このまま無限モードで続行する</button>" : "");
+  } else if (t === "rank") {
+    hd.textContent = "世界都市人口ランキング TOP30";
+    bd.innerHTML = "<table><tr><th>順位</th><th>都市</th><th>国</th><th>人口</th></tr>" +
+      getRank().map((r, i) => "<tr style='" + (r.me ? "background:rgba(245,158,11,0.25);font-weight:bold" : "") + "'><td>" + (i + 1) + "位</td><td>" + r.n + "</td><td>" + r.c + "</td><td>" + r.p.toLocaleString() + "人</td></tr>").join("") + "</table>";
+  } else if (t === "graph") {
+    hd.textContent = "詳細推移グラフ（橙:自都市 / 青:ロンドン / 赤:北京 / 緑:NY）";
+    renderGraph();
+  } else if (t === "dip") {
+    let mp = Math.floor(S.mil * (1 + (S.ship - 1) * 0.25));
+    hd.textContent = "列強外交・戦争（自軍戦力:" + mp.toLocaleString() + " / 造船:第" + S.ship + "段階）";
+    bd.innerHTML = "<table><tr><th>列強</th><th>関係</th><th>相手戦力</th><th>行動</th></tr>" +
+      NATIONS.map(n => {
+        let ep = Math.max(1200, Math.floor(n.p * Math.pow(n.g, Math.max(0, S.y - 1600) / 4)) - S.dip[n.id].pen);
+        return "<tr><td>" + n.n + "</td><td>" + S.dip[n.id].st + "</td><td>" + ep.toLocaleString() + "</td><td><button class='mbtn b' onclick=\"doDip('" + n.id + "','ally')\">同盟</button> <button class='mbtn' onclick=\"doDip('" + n.id + "','truce')\">停戦</button> <button class='mbtn r' onclick=\"doDip('" + n.id + "','atk')\">攻撃</button></td></tr>";
+      }).join("") + "</table>";
+  } else if (t === "bld") {
+    hd.textContent = "建物効果一覧表（道＋全26種・サイズ別）";
+    bd.innerHTML = "<table><tr><th>名称</th><th>大きさ</th><th>費用/維持</th><th>人口/月収</th><th>解説</th></tr>" +
+      BLD.map(b => "<tr><td><b>" + b.n + "</b></td><td>" + b.sz + "x" + b.sz + "</td><td>" + b.cost + "/-" + b.m + "</td><td>+" + b.p + "/+" + b.i + "</td><td>" + b.d + "</td></tr>").join("") + "</table>";
+  } else if (t === "ach") {
+    hd.textContent = "実績図鑑（" + Object.keys(S.ach).length + "/" + ACHS.length + "）";
+    bd.innerHTML = ACHS.map(a => "<div style='padding:6px;margin-bottom:4px;border:1px solid " + (S.ach[a.id] ? "#f59e0b" : "#334155") + "'><b>" + (S.ach[a.id] ? "★" : "・") + a.n + "</b>：" + a.d + "</div>").join("");
+  } else if (t === "save") {
+    hd.textContent = "記録・読込・データ削除";
+    bd.innerHTML = ["auto","s1","s2","s3"].map(k => {
+      let raw = null; try { raw = localStorage.getItem("edo_v3_" + k); } catch (e) {}
+      let info = "記録なし";
+      if (raw) { let p = JSON.parse(raw); info = p.cname + " " + p.y + "年 人口" + p.pop.toLocaleString() + "人"; }
+      return "<div class='row' style='background:#0f172a;padding:8px;border-radius:6px'><span><b>" + (k === "auto" ? "自動保存" : k) + "</b>：" + info + "</span><div>" +
+        (k !== "auto" ? "<button class='mbtn g' onclick=\"saveSlot('" + k + "')\">記録</button> " : "") +
+        (raw ? "<button class='mbtn b' onclick=\"loadS('" + k + "');closeM()\">読込</button> <button class='mbtn r' onclick=\"delSlot('" + k + "')\">削除</button>" : "") +
+        "</div></div>";
+    }).join("") + "<button class='btn' style='background:#475569;margin-top:8px' onclick='backToTitle()'>タイトル画面に戻る</button>";
+  }
+}
+
+function saveSlot(k) { try { localStorage.setItem("edo_v3_" + k, JSON.stringify(S)); } catch (e) {} openM("save"); }
+function delSlot(k) { try { localStorage.removeItem("edo_v3_" + k); } catch (e) {} openM("save"); }
+function closeM() { document.getElementById("modal").classList.remove("open"); }
+function log(m) {
+  S.logs.unshift(S.y + "年" + S.m + "月：" + m);
+  if (S.logs.length > 25) S.logs.pop();
+  document.getElementById("log").innerHTML = S.logs.map(x => "<div>" + x + "</div>").join("");
+}
+function loadS(k) {
+  let r = null; try { r = localStorage.getItem("edo_v3_" + k); } catch (e) {}
+  if (!r) return;
+  S = Object.assign(S, JSON.parse(r));
+  S.over = false;
+  document.getElementById("title").style.display = "none";
+  document.getElementById("game").style.display = window.innerWidth >= 860 ? "grid" : "block";
+  initMap(S.city); fitView(1); renderMenu(); recalc(); ui();
+}
+function renderMenu() {
+  const g = document.getElementById("bgrid"), cat = document.getElementById("cat-f").value;
+  g.innerHTML = "";
+  BLD.filter(b => cat === "all" || b.cat === cat).forEach(b => {
+    let d = document.createElement("div");
+    d.className = "bcard" + (S.sel === b.id && !S.del ? " act" : "");
+d.innerHTML = "" + b.n + " (" + b.sz + "x" + b.sz + ")
+" + (S.free ? "無料" : b.cost + "両") + "
++" + b.p + "人/+" + b.i + "両";
+d.onclick = () => { S.del = false; S.sel = b.id; document.getElementById("mode-txt").textContent = "建造：" + b.n + "(" + b.sz + "x" + b.sz + ")"; renderMenu(); };
+g.appendChild(d);
+});
+}
+function ui() {
+const seasons = ["冬","冬","春","春","春","夏","夏","夏","秋","秋","秋","冬"];
+document.getElementById("m-title").textContent = "航空古地図：" + S.cname;
+document.getElementById("rank-badge").textContent = getTitleRank();
+document.getElementById("date-txt").textContent = S.y + "年" + S.m + "月(" + seasons[S.m - 1] + ")";
+document.getElementById("goal-txt").textContent = S.free ? "(フリー景観)" : S.inf ? "(無限)" : "(目標:" + S.ty + "年)";
+document.getElementById("gold-lbl").textContent = S.free ? "御金蔵（資金無限）" : "御金蔵";
+document.getElementById("gold-txt").textContent = S.free ? "∞ 両" : S.gold.toLocaleString() + "両";
+document.getElementById("inc-txt").textContent = S.free ? "景観美：" + beautyScore + " / 1000点" : "月収+" + grsI + " / 維持-" + mntI + " (" + (netI >= 0 ? "+" : "") + netI + ")";
+document.getElementById("pop-txt").textContent = S.pop.toLocaleString() + "人";
+document.getElementById("max-txt").textContent = "上限 " + S.maxP.toLocaleString() + "人";
+document.getElementById("sup-lbl").textContent = S.free ? "景観美スコア（最大1000点）" : "町人の支持（0%敗北）";
+document.getElementById("sup-txt").textContent = S.free ? (beautyScore + "点") : (S.sup + "%");
+document.getElementById("sup-bar").style.width = S.free ? (beautyScore / 10) + "%" : (S.sup + "%");
+let rk = getRank(), myR = rk.findIndex(i => i.me) + 1;
+document.getElementById("mil-txt").textContent = "兵" + S.mil.toLocaleString() + " / " + myR + "位";
+document.getElementById("top-txt").textContent = "1位:" + rk[0].n + "(" + Math.floor(rk[0].p / 10000) + "万)";
+document.getElementById("ship-txt").textContent = "造船：第" + S.ship + "段階";
+document.getElementById("ach-n").textContent = Object.keys(S.ach).length;
+[["f",S.f],["h",S.h],["o",S.o],["c",S.c],["s",S.s]].forEach(pair => {
+document.getElementById(pair[0] + "-v").textContent = pair[1] + "%";
+document.getElementById(pair[0] + "-b").style.width = pair[1] + "%";
+});
+}
+function fitView(nz) {
+const r = cv.parentElement.getBoundingClientRect();
+const w = Math.max(200, r.width || 600), h = Math.max(200, r.height || 400);
+const fitZ = Math.min(w / (GW * TS), h / (GH * TS));
+cam.z = nz === "all" ? fitZ : Math.max(fitZ * 0.9, Math.min(3.5, nz));
+cam.x = (w - GW * TS * cam.z) / 2;
+cam.y = (h - GH * TS * cam.z) / 2;
+document.getElementById("z-lbl").textContent = Math.round(cam.z * 100) + "%";
+}
+function zoomAt(factor) {
+const r = cv.getBoundingClientRect();
+const w = r.width || 600, h = r.height || 400;
+const minZ = Math.min(w / (GW * TS), h / (GH * TS)) * 0.9;
+const nz = Math.max(minZ, Math.min(3.5, cam.z * factor));
+const mx = w / 2, my = h / 2;
+cam.x = mx - (mx - cam.x) * (nz / cam.z);
+cam.y = my - (my - cam.y) * (nz / cam.z);
+cam.z = nz;
+document.getElementById("z-lbl").textContent = Math.round(cam.z * 100) + "%";
+}
+cv.addEventListener("pointerdown", e => {
+cam.drag = true; cam.moved = false; cam.lx = e.clientX; cam.ly = e.clientY; cam.vx = 0; cam.vy = 0;
+});
+window.addEventListener("pointermove", e => {
+if (!cam.drag) return;
+let dx = e.clientX - cam.lx, dy = e.clientY - cam.ly;
+if (Math.hypot(dx, dy) > 4) cam.moved = true;
+cam.x += dx; cam.y += dy; cam.vx = dx; cam.vy = dy;
+cam.lx = e.clientX; cam.ly = e.clientY;
+});
+window.addEventListener("pointerup", e => {
+if (!cam.drag) return;
+cam.drag = false;
+if (!cam.moved) {
+const rect = cv.getBoundingClientRect();
+const gx = Math.floor((e.clientX - rect.left - cam.x) / (TS * cam.z));
+const gy = Math.floor((e.clientY - rect.top - cam.y) / (TS * cam.z));
+if (gx >= 0 && gx < GW && gy >= 0 && gy < GH) tapTile(gx, gy);
+}
+});
+
+   let sc = "edo", sy = 1868;
+const CNAME = {edo:"江戸",osaka:"大坂",nagoya:"名古屋",kyoto:"京都",kamakura:"鎌倉",sendai:"仙台",sapporo:"札幌",fukuoka:"福岡"};
+document.querySelectorAll("#c-grp .opt").forEach(e => {
+e.onclick = () => { document.querySelectorAll("#c-grp .opt").forEach(x => x.classList.remove("sel")); e.classList.add("sel"); sc = e.dataset.c; };
+});
+document.querySelectorAll("#y-grp .opt").forEach(e => {
+e.onclick = () => { document.querySelectorAll("#y-grp .opt").forEach(x => x.classList.remove("sel")); e.classList.add("sel"); sy = Number(e.dataset.y); };
+});
+try {
+if (localStorage.getItem("edo_v3_auto")) {
+let b = document.getElementById("cont-btn");
+b.style.display = "block"; b.onclick = () => loadS("auto");
+}
+} catch (e) {}
+document.getElementById("start-btn").onclick = () => {
+S.city = sc; S.cname = CNAME[sc];
+S.y = 1600; S.m = 1; S.free = sy === -1; S.inf = sy === 0 || S.free; S.ty = sy > 0 ? sy : 9999;
+S.gold = S.free ? 99999999 : 8000; S.pop = 60000; S.sup = 85; S.over = false; S.wins = 0; S.ach = {}; S.spd = 1;
+document.getElementById("spd").value = "1";
+S.grid = new Array();
+for (let y = 0; y < GH; y++) { let row = new Array(); for (let x = 0; x < GW; x++) row.push(null); S.grid.push(row); }
+S.dip = {}; NATIONS.forEach(n => { S.dip[n.id] = {st:"中立", pen:0}; });
+S.riv = RIVALS.map(r => ({n:r.n, c:r.c, p:r.p, r1:r.r1, r2:r.r2}));
+let lon = S.riv.find(r => r.n === "ロンドン"), bei = S.riv.find(r => r.n === "北京"), ny = S.riv.find(r => r.n === "ニューヨーク");
+S.hist = [{y:1600, p:60000, l:lon?lon.p:0, b:bei?bei.p:0, n:ny?ny.p:0, g:S.gold, m:600, s:85}];
+S.logs = new Array();
+document.getElementById("title").style.display = "none";
+document.getElementById("game").style.display = window.innerWidth >= 860 ? "grid" : "block";
+initMap(S.city); fitView(1); renderMenu(); recalc(); ui();
+log(S.cname + (S.free ? "（フリー景観モード）" : "") + "に開府しました！");
+};
+document.getElementById("z-all").onclick = () => fitView("all");
+document.getElementById("z-out").onclick = () => zoomAt(0.75);
+document.getElementById("z-in").onclick = () => zoomAt(1.35);
+document.getElementById("z-max").onclick = () => fitView(2.6);
+document.getElementById("cat-f").onchange = renderMenu;
+document.getElementById("spd").onchange = e => { S.spd = Number(e.target.value); };
+document.getElementById("tax").onchange = e => { S.tax = Number(e.target.value); recalc(); ui(); };
+document.getElementById("tariff").onchange = e => { S.tariff = e.target.value; recalc(); ui(); };
+document.getElementById("b5").onclick = () => batchB(5);
+document.getElementById("b20").onclick = () => batchB(20);
+document.getElementById("u-one").onclick = () => batchU(true);
+document.getElementById("u-all").onclick = () => batchU(false);
+document.getElementById("del-btn").onclick = () => {
+S.del = !S.del;
+document.getElementById("mode-txt").textContent = S.del ? "【撤去モード】" : "建造：" + BLD[S.sel].n + "(" + BLD[S.sel].sz + "x" + BLD[S.sel].sz + ")";
+renderMenu();
+};
+document.getElementById("btn-help").onclick = () => openM("help");
+document.getElementById("btn-card").onclick = () => openM("card");
+document.getElementById("btn-rank").onclick = () => openM("rank");
+document.getElementById("btn-graph").onclick = () => openM("graph");
+document.getElementById("btn-dip").onclick = () => openM("dip");
+document.getElementById("btn-bld").onclick = () => openM("bld");
+document.getElementById("btn-ach").onclick = () => openM("ach");
+document.getElementById("btn-save").onclick = () => openM("save");
+document.getElementById("btn-close-m").onclick = closeM;
+setInterval(() => {
+if (!cam.drag && (Math.abs(cam.vx) > 0.2 || Math.abs(cam.vy) > 0.2)) {
+cam.x += cam.vx; cam.y += cam.vy; cam.vx *= 0.85; cam.vy *= 0.85;
+}
+draw();
+}, 33);
+setInterval(() => {
+let steps = S.spd === 10 ? 5 : S.spd === 5 ? 3 : S.spd === 2 ? 2 : 1;
+for (let i = 0; i < steps; i++) step();
+}, 550);
+   </script>
+</body>
+</html>
