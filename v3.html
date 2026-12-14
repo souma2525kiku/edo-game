@@ -1085,3 +1085,24 @@ setInterval(function() {
   }
 }, 550);
 </script>
+
+<script>
+document.addEventListener("click", function(e) {
+  var m = document.getElementById("modal");
+  if (!m || !m.classList.contains("open")) return;
+  if (e.target.id === "btn-close-m" || e.target.id === "modal" || e.target.textContent === "閉じる") {
+    m.classList.remove("open");
+    m.style.display = "none";
+  }
+}, true);
+
+var origOpenM = window.openM;
+if (typeof origOpenM === "function") {
+  window.openM = function(t) {
+    var m = document.getElementById("modal");
+    if (m) m.style.display = "flex";
+    origOpenM(t);
+  };
+}
+</script>
+
