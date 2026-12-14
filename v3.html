@@ -1381,3 +1381,125 @@ if (sb) {
   });
 }
 </script>
+<script>
+var currentSlot = "s1";
+
+function writeSlot(k) {
+  if (typeof S === "undefined" || !S.city) return;
+  try {
+    localStorage.setItem("edo_v3_" + k, JSON.stringify(S));
+    localStorage.setItem("edo_v3_auto", JSON.stringify(S));
+  } catch (e) {
+    try {
+      var slim = Object.assign({}, S, { hist: (S.hist || []).slice(-40), logs: (S.logs || []).slice(0, 8) });
+      localStorage.setItem("edo_v3_" + k, JSON.stringify(slim));
+      localStorage.setItem("edo_v3_auto", JSON.stringify(slim));
+    } catch (e2) {}
+  }
+}
+
+function getSlotLabel(k) {
+  var names = { auto: "自動保存", s1: "データ1", s2: "データ2", s3: "データ3" };
+  var raw = null;
+  try { raw = localStorage.getItem("edo_v3_" + k); } catch (e) {}
+  if (!raw) return names[k] + "（空き）";
+  try {
+    var p = JSON.parse(raw);
+    return names[k] + "：" + p.cname + " " + p.y + "年（人口" + p.pop.toLocaleString() + "人）";
+  } catch (e) {
+    return names[k] + "（データあり）";
+  }
+}
+
+// 1. タイトル画面の「続きから再開」ボタンを常時表示＆スロット選択ロード化
+(function initContinueBtn() {
+  var cb = document.getElementById("cont-btn");
+  if (!cb) return;
+  cb.style.display = "block";
+  cb.textContent = "前回の続きから再開（セーブデータ選択）";
+  cb.onclick = function() {
+    var m = document.getElementById("modal"), hd = document.getElementById("mhead"), bd = document.getElementById("mbody");
+    m.style.display = "flex";
+    m.classList.add("open");
+    hd.textContent = "再開するセーブデータを選択";
+    bd.innerHTML = ["auto", "s1", "s2", "s3"].map(function(k) {
+      var hasData = !!localStorage.getItem("edo_v3_" + k);
+      return "<div class='row' style='background:#0f172a;padding:8px;border-radius:6px;margin-bottom:6px'>" +
+        "<span><b>" + getSlotLabel(k) + "</b></span>" +
+        (hasData ? "<button class='mbtn b' onclick=\"startFromSlot('" + k + "')\">このデータで再開</button>" : "<small style='color:#64748b'>なし</small>") +
+      "</div>";
+    }).join("");
+  };
+})();
+
+window.startFromSlot = function(k) {
+  currentSlot = (k === "auto") ? "s1" : k;
+  var m = document.getElementById("modal");
+  if (m) { m.classList.remove("open"); m.style.display = "none"; }
+  if (typeof loadS === "function") loadS(k);
+};
+
+// 2. 「新たに開府する」を押したときに保存先（データ1〜3）を選ばせる
+(function hookStartBtn() {
+  var sb = document.getElementById("start-btn");
+  if (!sb) return;
+  var origStart = sb.onclick;
+  sb.onclick = function() {
+    var m = document.getElementById("modal"), hd = document.getElementById("mhead"), bd = document.getElementById("mbody");
+    m.style.display = "flex";
+    m.classList.add("open");
+    hd.textContent = "新規開府：どのデータ枠に保存しますか？";
+    bd.innerHTML = "<p style='margin-bottom:8px;color:#cbd5e1;font-size:12px'>選んだ枠に自動保存されながらゲームが始まります。</p>" +
+      ["s1", "s2", "s3"].map(function(k) {
+        return "<div class='row' style='background:#0f172a;padding:8px;border-radius:6px;margin-bottom:6px'>" +
+          "<span><b>" + getSlotLabel(k) + "</b></span>" +
+          "<button class='mbtn g' onclick=\"confirmNewGame('" + k + "')\">ここに保存して開府</button>" +
+        "</div>";
+      }).join("");
+  };
+
+  window.confirmNewGame = function(k) {
+    currentSlot = k;
+    var m = document.getElementById("modal");
+    if (m) { m.classList.remove("open"); m.style.display = "none"; }
+    if (typeof origStart === "function") origStart();
+    setTimeout(function() { writeSlot(currentSlot); }, 250);
+  };
+})();
+
+// 3. タイトルに戻る時に保存先を選んで保存してから戻れるようにする
+window.backToTitle = function() {
+  var m = document.getElementById("modal"), hd = document.getElementById("mhead"), bd = document.getElementById("mbody");
+  m.style.display = "flex";
+  m.classList.add("open");
+  hd.textContent = "タイトルに戻る前の保存確認";
+  bd.innerHTML = "<p style='margin-bottom:8px;color:#cbd5e1;font-size:12px'>現在の都市（" + S.cname + "・" + S.y + "年）をどこに保存しますか？</p>" +
+    ["s1", "s2", "s3"].map(function(k) {
+      return "<div class='row' style='background:#0f172a;padding:8px;border-radius:6px;margin-bottom:6px'>" +
+        "<span><b>" + getSlotLabel(k) + "</b></span>" +
+        "<button class='mbtn g' onclick=\"saveAndExit('" + k + "')\">ここに保存して戻る</button>" +
+      "</div>";
+    }).join("") +
+    "<button class='btn' style='background:#475569;margin-top:8px' onclick='exitWithoutSave()'>保存せずにタイトルへ戻る</button>";
+};
+
+window.saveAndExit = function(k) {
+  writeSlot(k);
+  exitWithoutSave();
+};
+
+window.exitWithoutSave = function() {
+  var m = document.getElementById("modal");
+  if (m) { m.classList.remove("open"); m.style.display = "none"; }
+  if (typeof S !== "undefined") { S.over = false; S.spd = 0; }
+  document.getElementById("game").style.display = "none";
+  document.getElementById("title").style.display = "flex";
+};
+
+// プレイ中も選択中のスロットへ自動保存し続ける
+setInterval(function() {
+  if (typeof S !== "undefined" && !S.over && document.getElementById("game").style.display !== "none") {
+    writeSlot(currentSlot);
+  }
+}, 3000);
+</script>
