@@ -1056,3 +1056,21 @@ setInterval(() => {
 </script>
 </body>
 </html>
+<script>
+setInterval(function() {
+  if (typeof S === "undefined" || !S.grid || S.grid.length === 0) return;
+  if (typeof cam !== "undefined" && !cam.drag && (Math.abs(cam.vx) > 0.2 || Math.abs(cam.vy) > 0.2)) {
+    cam.x += cam.vx; cam.y += cam.vy; cam.vx *= 0.85; cam.vy *= 0.85;
+  }
+  if (typeof draw === "function") draw();
+}, 40);
+
+setInterval(function() {
+  if (typeof S === "undefined" || !S.grid || S.grid.length === 0) return;
+  if (S.over || Number(S.spd) === 0) return;
+  var steps = Number(S.spd) === 10 ? 5 : Number(S.spd) === 5 ? 3 : Number(S.spd) === 2 ? 2 : 1;
+  for (var i = 0; i < steps; i++) {
+    if (typeof step === "function") step();
+  }
+}, 550);
+</script>
