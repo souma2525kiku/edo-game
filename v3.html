@@ -1345,3 +1345,39 @@ setInterval(function() {
   }
 }, 3000);
 </script>
+<script>
+function saveDataSafely(slotKey) {
+  if (typeof S === "undefined" || !S.city) return;
+  try {
+    localStorage.setItem("edo_v3_" + slotKey, JSON.stringify(S));
+  } catch (e) {
+    try {
+      var slim = Object.assign({}, S, { hist: (S.hist || []).slice(-40), logs: (S.logs || []).slice(0, 8) });
+      localStorage.setItem("edo_v3_" + slotKey, JSON.stringify(slim));
+    } catch (e2) {
+      alert("ブラウザの保存容量がいっぱいです。不要なセーブデータを「削除」してください。");
+    }
+  }
+}
+
+window.saveSlot = function(k) {
+  saveDataSafely(k);
+  if (typeof openM === "function") openM("save");
+};
+
+var sb = document.getElementById("start-btn");
+if (sb) {
+  sb.addEventListener("click", function() {
+    setTimeout(function() {
+      saveDataSafely("auto");
+      var slots = ["s1", "s2", "s3"];
+      for (var i = 0; i < slots.length; i++) {
+        if (!localStorage.getItem("edo_v3_" + slots[i])) {
+          saveDataSafely(slots[i]);
+          break;
+        }
+      }
+    }, 300);
+  });
+}
+</script>
