@@ -1575,3 +1575,108 @@ document.addEventListener("click", function(e) {
   }
 }, true);
 </script>
+<script>
+// 1. 瓦版（歴史の出来事ログ）を確実に画面に表示する
+window.log = function(m) {
+  if (typeof S === "undefined") return;
+  if (!Array.isArray(S.logs)) S.logs = [];
+  var entry = S.y + "年" + S.m + "月：" + m;
+  if (S.logs[0] !== entry) {
+    S.logs.unshift(entry);
+    if (S.logs.length > 30) S.logs.pop();
+  }
+  var el = document.getElementById("log");
+  if (el) {
+    el.innerHTML = S.logs.map(function(x) {
+      return "<div style='padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.06)'>" + x + "</div>";
+    }).join("");
+  }
+};
+
+// 2. 偉人イベントの選択肢ボタンを100%確実に動かす
+window.pickHero = function(ef, ch) {
+  if (ef === 1) { if (ch === 1) { S.gold += 3000; S.f = Math.min(100, S.f + 10); } else { S.mil += 1500; } }
+  else if (ef === 2) { if (ch === 1) { S.sup = Math.min(100, S.sup + 12); S.o = Math.min(100, S.o + 8); } else { S.gold += 2500; S.f = Math.min(100, S.f + 12); } }
+  else if (ef === 3) { if (ch === 1) { S.c = Math.min(100, S.c + 15); S.gold += 2000; } else { S.mil += 1200; S.ship = Math.min(5, S.ship + 1); } }
+  else if (ef === 4) { if (ch === 1) { S.gold += 3500; S.c = Math.min(100, S.c + 10); } else { S.s = Math.min(100, S.s + 15); S.mil += 800; } }
+  else if (ef === 5) { if (ch === 1) { S.h = Math.min(100, S.h + 18); S.pop = Math.min(S.maxP, S.pop + 8000); } else { S.c = Math.min(100, S.c + 14); S.h = Math.min(100, S.h + 10); } }
+  else if (ef === 6) { if (ch === 1) { S.gold += 4000; S.c = Math.min(100, S.c + 12); } else { S.mil += 2000; S.sup = Math.min(100, S.sup + 8); } }
+  else if (ef === 7) { if (ch === 1) { S.gold += 4500; S.sup = Math.min(100, S.sup + 10); } else { S.mil += 2500; S.c = Math.min(100, S.c + 10); } }
+  else { if (ch === 1) { S.mil += 2200; S.s = Math.min(100, S.s + 12); } else { S.o = Math.min(100, S.o + 15); S.sup = Math.min(100, S.sup + 12); } }
+
+  window.log("【偉人助言】策を実行し都市が大きく発展しました！");
+  var m = document.getElementById("modal");
+  if (m) { m.classList.remove("open"); m.style.display = "none"; }
+
+  var spdSel = document.getElementById("spd");
+  var resumeSpd = (spdSel && Number(spdSel.value) > 0) ? Number(spdSel.value) : 1;
+  S.spd = resumeSpd;
+  if (spdSel) spdSel.value = String(resumeSpd);
+  if (typeof ui === "function") ui();
+};
+
+window.triggerHero = function() {
+  if (typeof HEROES === "undefined" || !HEROES.length) return;
+  var h = HEROES[Math.floor(Math.random() * HEROES.length)];
+  S.spd = 0;
+  var m = document.getElementById("modal"), hd = document.getElementById("mhead"), bd = document.getElementById("mbody");
+  if (!m || !hd || !bd) return;
+  m.style.display = "flex";
+  m.classList.add("open");
+  hd.textContent = "★歴史偉人来訪：" + h.n + "（" + h.t + "）";
+  bd.innerHTML = "<div style='padding:10px;background:#0f172a;border-radius:8px;margin-bottom:10px;line-height:1.6'><b>" + h.n + "</b><br>" + h.d + "</div>" +
+    "<button type='button' class='btn' style='margin-top:4px' data-hero-ef='" + h.ef + "' data-hero-ch='1'>" + h.a1 + "</button>" +
+    "<button type='button' class='btn' style='background:#0284c7;margin-top:8px' data-hero-ef='" + h.ef + "' data-hero-ch='2'>" + h.a2 + "</button>";
+};
+
+document.addEventListener("click", function(e) {
+  var hBtn = e.target.closest("[data-hero-ef]");
+  if (hBtn) {
+    e.stopImmediatePropagation();
+    var ef = Number(hBtn.getAttribute("data-hero-ef"));
+    var ch = Number(hBtn.getAttribute("data-hero-ch"));
+    window.pickHero(ef, ch);
+  }
+}, true);
+
+// 3. 時間が勝手に止まるのを防ぎ、歴史イベント・偉人イベントの出現率を大幅に引き上げる
+var lastHeroYear = 0;
+setInterval(function() {
+  if (typeof S === "undefined" || !S.grid || !S.grid.length || S.over) return;
+  var gm = document.getElementById("game");
+  if (!gm || gm.style.display === "none") return;
+
+  var modal = document.getElementById("modal");
+  var modalOpen = modal && modal.classList.contains("open");
+  var spdSel = document.getElementById("spd");
+  var userSpd = spdSel ? Number(spdSel.value) : 1;
+
+  // モーダルが開いておらず、ユーザーが「停止」を選んでいなければ確実に時間を進める
+  if (!modalOpen && userSpd > 0 && S.spd === 0) {
+    S.spd = userSpd;
+  }
+
+  // 歴史イベント＆偉人来訪の定期発生（約1〜2年に1回ペースで確実に発生）
+  if (!modalOpen && S.spd > 0 && Math.random() < 0.16) {
+    var r = Math.random();
+    if (r < 0.35 && S.y - lastHeroYear >= 2) {
+      lastHeroYear = S.y;
+      window.triggerHero();
+    } else if (r < 0.55) {
+      var evList = [
+        "【歴史出来事】参勤交代制度が整備され、街道の宿場町が賑わいを見せています！(+600両)",
+        "【歴史出来事】元禄・化政文化が花開き、町人たちの間で浮世絵や歌舞伎が大流行！",
+        "【歴史出来事】菱垣廻船・樽廻船の航路が確立し、全国の物資が次々と入港しています！(+800両)",
+        "【歴史出来事】新田開発の奨励により、農村の収穫量が安定して増加しています！",
+        "【歴史出来事】蘭学・洋学の研究が進み、最新の測量術や医学知識が広まっています！"
+      ];
+      var msg = evList[Math.floor(Math.random() * evList.length)];
+      if (msg.indexOf("+600") !== -1) S.gold += 600;
+      if (msg.indexOf("+800") !== -1) S.gold += 800;
+      S.c = Math.min(100, S.c + 2);
+      window.log(msg);
+      if (typeof showFx === "function") showFx(msg.slice(0, 24) + "…", "#f59e0b");
+    }
+  }
+}, 900);
+</script>
