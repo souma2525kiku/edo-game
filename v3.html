@@ -1319,3 +1319,29 @@ document.addEventListener("click", function(e) {
   }
 }, true);
 </script>
+<script>
+function forceAutoSave() {
+  if (typeof S === "undefined" || !S.city || S.over) return;
+  try {
+    localStorage.setItem("edo_v3_auto", JSON.stringify(S));
+  } catch (e) {
+    try {
+      var lightS = Object.assign({}, S, { hist: (S.hist || []).slice(-50), logs: (S.logs || []).slice(0, 10) });
+      localStorage.setItem("edo_v3_auto", JSON.stringify(lightS));
+    } catch (e2) {}
+  }
+}
+
+var startBtn = document.getElementById("start-btn");
+if (startBtn) {
+  startBtn.addEventListener("click", function() {
+    setTimeout(forceAutoSave, 200);
+  });
+}
+
+setInterval(function() {
+  if (typeof S !== "undefined" && document.getElementById("game") && document.getElementById("game").style.display !== "none") {
+    forceAutoSave();
+  }
+}, 3000);
+</script>
