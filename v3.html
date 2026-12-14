@@ -1503,3 +1503,75 @@ setInterval(function() {
   }
 }, 3000);
 </script>
+<script>
+window.startFromSlot = function(k) {
+  var raw = null;
+  try { raw = localStorage.getItem("edo_v3_" + k); } catch (e) {}
+  if (!raw) { alert("セーブデータが見つかりません。"); return; }
+  try {
+    var parsed = JSON.parse(raw);
+    S = Object.assign(S, parsed);
+    S.over = false;
+    S.spd = 1;
+    currentSlot = (k === "auto") ? "s1" : k;
+
+    var m = document.getElementById("modal");
+    if (m) { m.classList.remove("open"); m.style.display = "none"; }
+    var cover = document.getElementById("grand-cover");
+    if (cover) cover.remove();
+
+    document.getElementById("title").style.display = "none";
+    document.getElementById("game").style.display = window.innerWidth >= 860 ? "grid" : "block";
+    document.getElementById("spd").value = "1";
+
+    if (typeof initMap === "function") initMap(S.city);
+    if (typeof fitView === "function") fitView(1);
+    if (typeof renderMenu === "function") renderMenu();
+    if (typeof recalc === "function") recalc();
+    if (typeof ui === "function") ui();
+    if (typeof log === "function") log(S.cname + "（" + S.y + "年）のデータを再開しました！");
+  } catch (err) {
+    alert("データの読み込みに失敗しました：" + err.message);
+  }
+};
+
+window.loadS = window.startFromSlot;
+
+window.delSlot = function(k) {
+  try {
+    localStorage.removeItem("edo_v3_" + k);
+    if (k === "auto") localStorage.removeItem("edo_v3_auto");
+  } catch (e) {}
+  if (typeof openM === "function") openM("save");
+};
+
+document.addEventListener("click", function(e) {
+  var btn = e.target.closest("button");
+  if (!btn) return;
+  var txt = btn.textContent.trim();
+
+  if (txt === "削除") {
+    e.stopImmediatePropagation();
+    var row = btn.closest(".row");
+    if (!row) return;
+    var bEl = row.querySelector("b");
+    var label = bEl ? bEl.textContent.trim() : "";
+    var key = label.indexOf("自動保存") !== -1 ? "auto" :
+              label.indexOf("データ1") !== -1 || label === "s1" ? "s1" :
+              label.indexOf("データ2") !== -1 || label === "s2" ? "s2" :
+              label.indexOf("データ3") !== -1 || label === "s3" ? "s3" : "";
+    if (key) window.delSlot(key);
+  } else if (txt === "このデータで再開" || txt === "読込") {
+    e.stopImmediatePropagation();
+    var row2 = btn.closest(".row");
+    if (!row2) return;
+    var bEl2 = row2.querySelector("b");
+    var label2 = bEl2 ? bEl2.textContent.trim() : "";
+    var key2 = label2.indexOf("自動保存") !== -1 ? "auto" :
+               label2.indexOf("データ1") !== -1 || label2 === "s1" ? "s1" :
+               label2.indexOf("データ2") !== -1 || label2 === "s2" ? "s2" :
+               label2.indexOf("データ3") !== -1 || label2 === "s3" ? "s3" : "";
+    if (key2) window.startFromSlot(key2);
+  }
+}, true);
+</script>
