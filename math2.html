@@ -569,3 +569,259 @@ document.getElementById("m-res").textContent = out;
 </script>
 </body>
 </html>
+<script>
+(function() {
+  var eqPanel = document.getElementById("p-eq");
+  if (!eqPanel || document.getElementById("free-eq-box")) return;
+
+  var box = document.createElement("div");
+  box.id = "free-eq-box";
+  box.style.cssText = "background:#0f172a;border:2px solid #f59e0b;border-radius:8px;padding:10px;margin-bottom:12px;";
+  box.innerHTML =
+    "<h3 style='color:#fcd34d;margin-top:0'>★ 自由数式入力ソルバー（一次・二次・三次・連立をそのまま入力）</h3>" +
+    "<label>方程式をそのまま入力（連立はカンマ「,」で2式区切る）</label>" +
+    "<input type='text' id='free-eq-in' value='x^2 - 5x + 6 = 0' placeholder='例: 3x + 5 = 2x - 7 / x^3 - 6x^2 + 11x - 6 = 0 / 2x + 3y = 13, 5x - 2y = 4'>" +
+    "<button class='btn g' id='free-eq-run' style='margin-top:6px'>入力した式を自動判別して解く</button>" +
+    "<div class='res' id='free-eq-res'>例：3x + 5 = 2x - 7 や 2x + 3y = 13, 5x - 2y = 4 のように自由に入力できます。</div>";
+
+  eqPanel.insertBefore(box, eqPanel.children[1]);
+
+  function normalizeExpr(str) {
+    return str
+      .replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-")
+      .replace(/²/g, "^2").replace(/³/g, "^3")
+      .replace(/(\d)([a-zA-Z(])/g, "$1*$2")
+      .replace(/\)([0-9a-zA-Z(])/g, ")*$1")
+      .replace(/\^/g, "**");
+  }
+
+  function makeFn1(expr) {
+    var parts = expr.split("=");
+    var lhs = normalizeExpr(parts[0] || "0");
+    var rhs = normalizeExpr(parts[1] || "0");
+    return new Function("x", "return (" + lhs + ") - (" + rhs + ");");
+  }
+
+  function makeFn2(expr) {
+    var parts = expr.split("=");
+    var lhs = normalizeExpr(parts[0] || "0");
+    var rhs = normalizeExpr(parts[1] || "0");
+    return new Function("x", "y", "return (" + lhs + ") - (" + rhs + ");");
+  }
+
+  document.getElementById("free-eq-run").onclick = function() {
+    var raw = document.getElementById("free-eq-in").value.trim();
+    var outEl = document.getElementById("free-eq-res");
+    if (!raw) return;
+
+    try {
+      // 連立方程式（yを含む、またはカンマ/改行で2式ある場合）
+      if (raw.indexOf("y") !== -1 || raw.indexOf(",") !== -1 || raw.indexOf("\n") !== -1) {
+        var eqs = raw.split(/[,、\n]+/).map(function(s) { return s.trim(); }).filter(Boolean);
+        if (eqs.length < 2) {
+          outEl.textContent = "連立方程式は「2x + 3y = 13, 5x - 2y = 4」のようにカンマで2つの式を区切って入力してください。";
+          return;
+        }
+        var f1 = makeFn2(eqs[0]);
+        var f2 = makeFn2(eqs[1]);
+        var c1 = f1(0, 0), a1 = f1(1, 0) - c1, b1 = f1(0, 1) - c1;
+        var c2 = f2(0, 0), a2 = f2(1, 0) - c2, b2 = f2(0, 1) - c2;
+        var det = a1 * b2 - b1 * a2;
+        if (Math.abs(det) < 1e-11) {
+          outEl.textContent = "【連立方程式】解が一意に定まりません（平行または同一の式です）。";
+          return;
+        }
+        var x = (-c1 * b2 + b1 * c2) / det;
+        var y = (-a1 * c2 + c1 * a2) / det;
+        outEl.textContent = "【自由入力・連立方程式の解】\n・式1： " + eqs[0] + "\n・式2： " + eqs[1] + "\n────────────────────\n・x = " + Number(x.toFixed(6)) + "\n・y = " + Number(y.toFixed(6));
+        return;
+      }
+
+      // 単一変数（x）の方程式：係数を数値微分・補間で自動抽出（最大3次まで厳密判定）
+      if (raw.indexOf("=") === -1) raw += " = 0";
+      var f = makeFn1(raw);
+      var f0 = f(0), f1 = f(1), fm1 = f(-1), f2 = f(2);
+      var a = (f2 - 2 * f1 + 2 * fm1 - (f( -2 ))) / 12;
+      var b = (f1 + fm1 - 2 * f0) / 2;
+      var c = (f1 - fm1) / 2 - a;
+      var d = f0;
+
+      // 3次以上や非線形関数のチェック
+      var test3 = f(3) - (a * 27 + b * 9 + c * 3 + d);
+      if (Math.abs(test3) > 1e-5) {
+        // ニュートン法で実数解を探索
+        var roots = [];
+        for (var guess = -50; guess <= 50; guess += 0.5) {
+          var x = guess;
+          for (var it = 0; it < 40; it++) {
+            var yv = f(x);
+            var dy = (f(x + 1e-6) - f(x - 1e-6)) / 2e-6;
+            if (Math.abs(dy) < 1e-12) break;
+            x = x - yv / dy;
+          }
+          if (Math.abs(f(x)) < 1e-6 && isFinite(x)) {
+            var rx = Number(x.toFixed(5));
+            if (!roots.some(function(r) { return Math.abs(r - rx) < 1e-4; })) roots.push(rx);
+          }
+        }
+        outEl.textContent = "【自由入力・一般方程式の数値解】\n・入力式： " + raw + "\n・見つかった実数解： " + (roots.length ? roots.join(" ,  ") : "実数解なし");
+        return;
+      }
+
+      // 一次・二次・三次方程式の厳密解析
+      if (Math.abs(a) < 1e-9 && Math.abs(b) < 1e-9) {
+        if (Math.abs(c) < 1e-9) {
+          outEl.textContent = Math.abs(d) < 1e-9 ? "恒等式（すべての実数が解）" : "解なし（不能）";
+        } else {
+          outEl.textContent = "【自動判別：一次方程式】\n・標準形： " + Number(c.toFixed(5)) + "x + (" + Number(d.toFixed(5)) + ") = 0\n・解： x = " + Number((-d / c).toFixed(6));
+        }
+      } else if (Math.abs(a) < 1e-9) {
+        var D = c * c - 4 * b * d;
+        var res2 = "【自動判別：二次方程式】\n・標準形： " + Number(b.toFixed(5)) + "x² + (" + Number(c.toFixed(5)) + ")x + (" + Number(d.toFixed(5)) + ") = 0\n・判別式 D = " + Number(D.toFixed(5)) + "\n";
+        if (D > 1e-11) {
+          res2 += "・実数解： x = " + Number(((-c + Math.sqrt(D)) / (2 * b)).toFixed(6)) + " ,  " + Number(((-c - Math.sqrt(D)) / (2 * b)).toFixed(6));
+        } else if (Math.abs(D) <= 1e-11) {
+          res2 += "・重解： x = " + Number((-c / (2 * b)).toFixed(6));
+        } else {
+          var re = Number((-c / (2 * b)).toFixed(6)), im = Number((Math.sqrt(-D) / Math.abs(2 * b)).toFixed(6));
+          res2 += "・虚数解： x = " + re + " ± " + im + "i";
+        }
+        outEl.textContent = res2;
+      } else {
+        var A = b / a, B = c / a, C = d / a;
+        var p = B - (A * A) / 3;
+        var q = (2 * A * A * A) / 27 - (A * B) / 3 + C;
+        var disc = (q * q) / 4 + (p * p * p) / 27;
+        var off = -A / 3;
+        var res3 = "【自動判別：三次方程式】\n・標準形： " + Number(a.toFixed(4)) + "x³ + (" + Number(b.toFixed(4)) + ")x² + (" + Number(c.toFixed(4)) + ")x + (" + Number(d.toFixed(4)) + ") = 0\n";
+        if (Math.abs(disc) < 1e-10) {
+          var u = Math.cbrt(-q / 2);
+          res3 += "・実数解（重解あり）： x₁ = " + Number((2 * u + off).toFixed(6)) + " ,  x₂ = x₃ = " + Number((-u + off).toFixed(6));
+        } else if (disc > 0) {
+          var s = Math.sqrt(disc);
+          var u = Math.cbrt(-q / 2 + s), v = Math.cbrt(-q / 2 - s);
+          var re3 = -(u + v) / 2 + off, im3 = (Math.sqrt(3) / 2) * Math.abs(u - v);
+          res3 += "・実数解1つ＋虚数解2つ：\n  x₁ = " + Number((u + v + off).toFixed(6)) + "\n  x₂, x₃ = " + Number(re3.toFixed(6)) + " ± " + Number(im3.toFixed(6)) + "i";
+        } else {
+          var r = Math.sqrt(-p / 3);
+          var phi = Math.acos(Math.max(-1, Math.min(1, (-q / 2) / (r * r * r))));
+          res3 += "・3つの実数解：\n  x₁ = " + Number((2 * r * Math.cos(phi / 3) + off).toFixed(6)) +
+                  "\n  x₂ = " + Number((2 * r * Math.cos((phi + 2 * Math.PI) / 3) + off).toFixed(6)) +
+                  "\n  x₃ = " + Number((2 * r * Math.cos((phi + 4 * Math.PI) / 3) + off).toFixed(6));
+        }
+        outEl.textContent = res3;
+      }
+    } catch (err) {
+      outEl.textContent = "式の読み取りエラーです。例: 3x + 5 = 2x - 7 や x^2 - 5x + 6 = 0 のように入力してください。";
+    }
+  };
+})();
+</script>
+<script src="https://jsdelivr.net"></script>
+<script>
+(function() {
+  var wrap = document.querySelector(".wrap");
+  var tabs = document.getElementById("tabs");
+  if (!wrap || !tabs || document.getElementById("cam-scanner-box")) return;
+
+  var box = document.createElement("div");
+  box.id = "cam-scanner-box";
+  box.style.cssText = "background:linear-gradient(135deg,#1e1b4b,#0f172a);border:2px solid #a855f7;border-radius:10px;padding:10px;margin-bottom:10px;";
+  box.innerHTML =
+    "<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'>" +
+      "<b style='color:#e9d5ff;font-size:13px'>📷 カメラ数式スキャナー（四則演算・1〜3次・連立方程式）</b>" +
+      "<label style='background:#9333ea;color:#fff;padding:6px 12px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer;margin:0'>" +
+        "カメラ起動 / 画像選択" +
+        "<input type='file' id='cam-file-in' accept='image/*' capture='environment' style='display:none'>" +
+      "</label>" +
+    "</div>" +
+    "<div id='cam-status' style='font-size:11.5px;color:#cbd5e1;margin-top:6px'>※紙や画面の数式をアップで撮影すると、自動で文字起こしして解答します。</div>" +
+    "<div id='cam-preview-wrap' style='display:none;margin-top:8px'>" +
+      "<img id='cam-preview' style='max-height:110px;border-radius:6px;border:1px solid #475569;display:block;margin-bottom:6px'>" +
+      "<label style='font-size:11px;color:#94a3b8'>読み取った数式（誤認識があればここで修正できます）</label>" +
+      "<div style='display:flex;gap:6px'>" +
+        "<input type='text' id='cam-ocr-text' style='flex:1'>" +
+        "<button class='btn g' id='cam-solve-btn' style='width:auto;padding:8px 14px;margin:0'>この式を解く</button>" +
+      "</div>" +
+    "</div>";
+
+  wrap.insertBefore(box, tabs);
+
+  function cleanOcrMath(raw) {
+    return raw
+      .replace(/\n+/g, ", ")
+      .replace(/[×✕]/g, "*")
+      .replace(/[÷]/g, "/")
+      .replace(/[−–—―]/g, "-")
+      .replace(/[＝]/g, "=")
+      .replace(/[０-９]/g, function(s) { return String.fromCharCode(s.charCodeAt(0) - 0xFEE0); })
+      .replace(/[ｘＸ]/g, "x")
+      .replace(/[ｙＹ]/g, "y")
+      .replace(/²/g, "^2")
+      .replace(/³/g, "^3")
+      .replace(/[^0-9a-zA-Z+\-*/=^().,\s]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  document.getElementById("cam-file-in").onchange = function(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    var status = document.getElementById("cam-status");
+    var pWrap = document.getElementById("cam-preview-wrap");
+    var img = document.getElementById("cam-preview");
+    var textIn = document.getElementById("cam-ocr-text");
+
+    img.src = URL.createObjectURL(file);
+    pWrap.style.display = "block";
+    status.style.color = "#fcd34d";
+    status.textContent = "解析中... 画像から数式を読み取っています（初回は数秒かかります）";
+
+    if (typeof Tesseract === "undefined") {
+      status.style.color = "#ef4444";
+      status.textContent = "文字認識エンジンの読み込み中です。数秒待ってからもう一度お試しください。";
+      return;
+    }
+
+    Tesseract.recognize(file, "eng", {
+      tessedit_char_whitelist: "0123456789xyXY+-*/=^()., "
+    }).then(function(res) {
+      var cleaned = cleanOcrMath(res.data.text || "");
+      textIn.value = cleaned;
+      status.style.color = "#22c55e";
+      status.textContent = cleaned ? "読み取り完了！「この式を解く」を押してください。" : "数式をうまく読み取れませんでした。アップで明るく撮り直すか手入力してください。";
+    }).catch(function(err) {
+      status.style.color = "#ef4444";
+      status.textContent = "画像解析エラー：" + err.message;
+    });
+  };
+
+  document.getElementById("cam-solve-btn").onclick = function() {
+    var expr = document.getElementById("cam-ocr-text").value.trim();
+    if (!expr) return;
+
+    // 変数 x または y、またはイコール(=)を含む場合は方程式ソルバーへ送る
+    if (/[xy=]/i.test(expr)) {
+      var eqTab = document.querySelector(".tab[data-p='p-eq']");
+      if (eqTab) eqTab.click();
+      var freeIn = document.getElementById("free-eq-in");
+      var freeRun = document.getElementById("free-eq-run");
+      if (freeIn && freeRun) {
+        freeIn.value = expr;
+        freeRun.click();
+      }
+    } else {
+      // 数字と記号のみの場合は四則演算ソルバーへ送る
+      var basicTab = document.querySelector(".tab[data-p='p-basic']");
+      if (basicTab) basicTab.click();
+      var bIn = document.getElementById("b-expr");
+      var bRun = document.getElementById("b-run");
+      if (bIn && bRun) {
+        bIn.value = expr;
+        bRun.click();
+      }
+    }
+  };
+})();
+</script>
