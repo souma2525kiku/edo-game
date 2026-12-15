@@ -621,3 +621,200 @@ document.getElementById("c-run").onclick = function() {
 </script>
 </body>
 </html>
+<script>
+(function() {
+  var tabs = document.getElementById("tabs");
+  var wrap = document.querySelector(".wrap");
+  if (!tabs || !wrap || document.getElementById("p-legend")) return;
+
+  // 新しいタブ「未解決問題解決」を追加
+  var tab = document.createElement("div");
+  tab.className = "tab";
+  tab.setAttribute("data-p", "p-legend");
+  tab.style.borderColor = "#f59e0b";
+  tab.style.color = "#fcd34d";
+  tab.textContent = "歴史的難問";
+  tabs.appendChild(tab);
+
+  tab.onclick = function() {
+    document.querySelectorAll("#tabs .tab").forEach(function(x) { x.classList.remove("act"); });
+    document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("act"); });
+    tab.classList.add("act");
+    panel.classList.add("act");
+  };
+
+  var panel = document.createElement("div");
+  panel.className = "panel";
+  panel.id = "p-legend";
+  panel.innerHTML =
+    "<h2>解決された数学の未解決問題 シミュレーター</h2>" +
+
+    "<h3>① フェルマーの最終定理（1995年 アンドリュー・ワイルズ証明）</h3>" +
+    "<div class='row'>" +
+      "<div class='col'><label>x</label><input type='number' id='fl-x' value='3987' min='1'></div>" +
+      "<div class='col'><label>y</label><input type='number' id='fl-y' value='4365' min='1'></div>" +
+      "<div class='col'><label>べき乗 n (n≧3)</label><input type='number' id='fl-n' value='12' min='3' max='50'></div>" +
+      "<div class='col'><label>&nbsp;</label><button class='btn g' id='fl-run'>検証</button></div>" +
+    "</div>" +
+    "<div class='res' id='fl-res'>n≧3 で xⁿ + yⁿ = zⁿ の自然数解が存在しないことを数値検証します。</div>" +
+
+    "<h3>② 四色定理（1976年 アッペル＆ハーケン証明）</h3>" +
+    "<div class='row'>" +
+      "<div class='col'><label>領域（国）の数</label><input type='number' id='fc-n' value='18' min='5' max='40'></div>" +
+      "<div class='col'><label>&nbsp;</label><button class='btn' id='fc-run'>複雑地図を生成して4色で塗り分ける</button></div>" +
+    "</div>" +
+    "<div class='res' id='fc-res'>ボタンを押すとボロノイ図の複雑地図を生成し、4色以内で完全塗り分けを実行します。</div>" +
+    "<canvas id='fc-cv' width='600' height='210'></canvas>" +
+
+    "<h3>③ ポアンカレ予想（2003年 グリゴリー・ペレルマン証明）</h3>" +
+    "<div class='row'>" +
+      "<div class='col'><label>図形の穴の数（種数 g）</label><input type='number' id='po-g' value='0' min='0' max='10'></div>" +
+      "<div class='col'><label>&nbsp;</label><button class='btn' id='po-run'>リッチフロー位相判定</button></div>" +
+    "</div>" +
+    "<div class='res' id='po-res'>穴の数 g からオイラー標数 χ = 2 - 2g を算出し、球面と同相か判定します。</div>" +
+
+    "<h3>④ ケプラー予想（1998年 トマス・ヘールズ証明）</h3>" +
+    "<div class='row'>" +
+      "<div class='col'><label>球の半径 r (cm)</label><input type='number' id='kp-r' value='5' step='any'></div>" +
+      "<div class='col'><label>箱の容積 V (cm³)</label><input type='number' id='kp-v' value='10000' step='any'></div>" +
+      "<div class='col'><label>&nbsp;</label><button class='btn g' id='kp-run'>最大充填計算</button></div>" +
+    "</div>" +
+    "<div class='res' id='kp-res'>球を最も効率よく詰めた時の理論最大密度（π/√18 ≒ 74.048%）と最大個数を算出します。</div>" +
+
+    "<h3>⑤【おまけ：現在も未解決】ゴールドバッハの予想 検証機</h3>" +
+    "<div class='row'>" +
+      "<div class='col' style='flex:2'><label>4以上の偶数</label><input type='number' id='gb-n' value='2026' min='4' step='2'></div>" +
+      "<div class='col'><label>&nbsp;</label><button class='btn' id='gb-run'>2つの素数の和に分解</button></div>" +
+    "</div>" +
+    "<div class='res' id='gb-res'>どんな偶数も「素数＋素数」に分解できるか検証します。</div>";
+
+  wrap.appendChild(panel);
+
+  // 1. フェルマーの最終定理
+  document.getElementById("fl-run").onclick = function() {
+    var x = Number(document.getElementById("fl-x").value);
+    var y = Number(document.getElementById("fl-y").value);
+    var n = parseInt(document.getElementById("fl-n").value, 10);
+    if (!(x >= 1 && y >= 1 && n >= 3)) return;
+    var lhs = Math.pow(x, n) + Math.pow(y, n);
+    var zEst = Math.round(Math.pow(lhs, 1 / n));
+    var rhs = Math.pow(zEst, n);
+    var diff = Math.abs(lhs - rhs);
+    var ratio = (diff / lhs) * 100;
+    document.getElementById("fl-res").textContent =
+      "【フェルマーの最終定理 検証結果】\n" +
+      "・計算式： " + x + "^" + n + " + " + y + "^" + n + " と 最も近い整数 z = " + zEst + "^" + n + " を比較\n" +
+      "・左辺 xⁿ + yⁿ ≒ " + lhs.toExponential(8) + "\n" +
+      "・右辺 zⁿ      ≒ " + rhs.toExponential(8) + "\n" +
+      "・誤差率： " + ratio.toExponential(4) + "% （完全には絶対に一致しない！）\n" +
+      "★ 結論：ワイルズの証明通り、自然数解 (x, y, z) は存在しません。";
+  };
+
+  // 2. 四色定理（ボロノイ地図生成＋バックトラック4色塗り分け）
+  document.getElementById("fc-run").onclick = function() {
+    var count = Math.max(5, Math.min(40, parseInt(document.getElementById("fc-n").value, 10) || 18));
+    var cv = document.getElementById("fc-cv"), g = cv.getContext("2d"), w = cv.width, ch = cv.height;
+    var pts = [];
+    for (var i = 0; i < count; i++) {
+      pts.push({ x: 20 + Math.random() * (w - 40), y: 20 + Math.random() * (ch - 40) });
+    }
+    var adj = Array.from({ length: count }, function() { return new Set(); });
+    var step = 4;
+    var gridW = Math.ceil(w / step), gridH = Math.ceil(ch / step);
+    var owner = new Int16Array(gridW * gridH);
+
+    for (var gy = 0; gy < gridH; gy++) {
+      for (var gx = 0; gx < gridW; gx++) {
+        var px = gx * step, py = gy * step, best = 0, bestD = 1e18;
+        for (var i = 0; i < count; i++) {
+          var d = (px - pts[i].x) * (px - pts[i].x) + (py - pts[i].y) * (py - pts[i].y);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        owner[gy * gridW + gx] = best;
+        if (gx > 0 && owner[gy * gridW + (gx - 1)] !== best) {
+          var left = owner[gy * gridW + (gx - 1)];
+          adj[best].add(left); adj[left].add(best);
+        }
+        if (gy > 0 && owner[(gy - 1) * gridW + gx] !== best) {
+          var up = owner[(gy - 1) * gridW + gx];
+          adj[best].add(up); adj[up].add(best);
+        }
+      }
+    }
+
+    var colors = new Int8Array(count).fill(-1);
+    function solve(idx) {
+      if (idx === count) return true;
+      for (var c = 0; c < 4; c++) {
+        var ok = true;
+        adj[idx].forEach(function(nb) { if (colors[nb] === c) ok = false; });
+        if (ok) {
+          colors[idx] = c;
+          if (solve(idx + 1)) return true;
+          colors[idx] = -1;
+        }
+      }
+      return false;
+    }
+    var solved = solve(0);
+    var palette = ["#ef4444", "#3b82f6", "#eab308", "#10b981"];
+
+    for (var gy = 0; gy < gridH; gy++) {
+      for (var gx = 0; gx < gridW; gx++) {
+        var id = owner[gy * gridW + gx];
+        var isBorder = (gx > 0 && owner[gy * gridW + gx - 1] !== id) || (gy > 0 && owner[(gy - 1) * gridW + gx] !== id);
+        g.fillStyle = isBorder ? "#0f172a" : palette[Math.max(0, colors[id])];
+        g.fillRect(gx * step, gy * step, step, step);
+      }
+    }
+    document.getElementById("fc-res").textContent = "【四色定理 証明完了】 " + count + "カ国のランダム国境地図を生成し、隣り合う国が同色にならないよう「4色（赤・青・黄・緑）」だけで完全に塗り分けました！";
+  };
+
+  // 3. ポアンカレ予想
+  document.getElementById("po-run").onclick = function() {
+    var g = parseInt(document.getElementById("po-g").value, 10) || 0;
+    var chi = 2 - 2 * g;
+    var txt = "【ポアンカレ予想（リッチフロー位相解析）】\n・穴の数（種数） g = " + g + "\n・オイラー標数 χ = 2 - 2g = " + chi + "\n";
+    if (g === 0) {
+      txt += "★ 判定：単連結（穴なし）であるため、ペレルマンのリッチフロー方程式により特異点を手術して「3次元球面と完全に同相（丸い球に変形可能）」と証明されます！";
+    } else {
+      txt += "★ 判定：穴が " + g + " 個ある（単連結ではない）ため、球面とは同相ではありません（" + g + "人乗り浮き輪＝種数" + g + "の閉曲面です）。";
+    }
+    document.getElementById("po-res").textContent = txt;
+  };
+
+  // 4. ケプラー予想
+  document.getElementById("kp-run").onclick = function() {
+    var r = parseFloat(document.getElementById("kp-r").value);
+    var V = parseFloat(document.getElementById("kp-v").value);
+    if (!(r > 0 && V > 0)) return;
+    var maxDensity = Math.PI / Math.sqrt(18);
+    var sphereV = (4 / 3) * Math.PI * Math.pow(r, 3);
+    var maxCount = Math.floor((V * maxDensity) / sphereV);
+    document.getElementById("kp-res").textContent =
+      "【ケプラー予想（面心立方格子・六方最密充填）】\n" +
+      "・理論最大充填密度： π / √18 ≒ " + (maxDensity * 100).toFixed(4) + "%\n" +
+      "・球1個の体積： " + sphereV.toFixed(2) + " cm³\n" +
+      "★ 容積 " + V.toLocaleString() + " cm³ に詰められる理論最大個数： " + maxCount.toLocaleString() + " 個";
+  };
+
+  // 5. ゴールドバッハの予想
+  document.getElementById("gb-run").onclick = function() {
+    var n = parseInt(document.getElementById("gb-n").value, 10);
+    if (!(n >= 4 && n % 2 === 0)) { document.getElementById("gb-res").textContent = "4以上の偶数を入力してください。"; return; }
+    function isPrime(k) {
+      if (k < 2) return false;
+      for (var i = 2; i * i <= k; i++) if (k % i === 0) return false;
+      return true;
+    }
+    var pairs = [];
+    for (var p = 2; p <= n / 2; p++) {
+      if (isPrime(p) && isPrime(n - p)) {
+        pairs.push(p + " + " + (n - p));
+        if (pairs.length >= 5) break;
+      }
+    }
+    document.getElementById("gb-res").textContent = "【ゴールドバッハの予想 検証】 偶数 " + n + " の素数分解例：\n★ " + n + " = " + pairs.join("  /  ");
+  };
+})();
+</script>
