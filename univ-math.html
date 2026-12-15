@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>究極・高校数学＆大学数学解析ソルバー</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:sans-serif;background:#070b12;color:#f8fafc;font-size:13.5px;line-height:1.5}
+.wrap{max-width:940px;margin:0 auto;padding:8px}
+header{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #38bdf8;border-radius:10px;padding:10px;margin-bottom:8px;text-align:center}
+h1{color:#38bdf8;font-size:1.2rem;margin-bottom:2px}
+.sub{color:#94a3b8;font-size:11px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+@media(min-width:720px){.tabs{grid-template-columns:repeat(7,1fr)}}
+.tab{background:#162032;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:8px 3px;font-size:11px;font-weight:bold;text-align:center;cursor:pointer}
+.tab.act{background:#0284c7;color:#fff;border-color:#7dd3fc}
+.panel{display:none;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px}
+.panel.act{display:block}
+h2{color:#fcd34d;font-size:1.02rem;margin-bottom:8px;border-bottom:1px solid #334155;padding-bottom:4px}
+h3{color:#38bdf8;font-size:0.92rem;margin:10px 0 5px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.col{flex:1;min-width:70px}
+label{display:block;font-size:11px;color:#94a3b8;margin-bottom:3px}
+input,select,textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:7px;font-size:13px}
+.btn{width:100%;padding:9px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;margin-top:4px}
+.btn.g{background:#d97706}
+.res{margin-top:8px;background:#0b1322;border:1px solid #38bdf8;border-radius:8px;padding:10px;font-size:12.5px;white-space:pre-wrap;word-break:break-all;line-height:1.6}
+canvas{width:100%;height:230px;background:#060b14;border:1px solid #334155;border-radius:8px;margin-top:8px;display:block}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:240px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>究極・高校数学＆大学数学解析ソルバー</h1>
+<div class="sub">線形代数(3×3行列・固有値) / 極限・微積分・テイラー展開 / 微分方程式 / 複素数 / 漸化式 / 統計推定 / 合同式</div>
+</header>
+
+<div class="tabs" id="tabs">
+<div class="tab act" data-p="p-lin">線形代数・行列</div>
+<div class="tab" data-p="p-ana">極限・微積分</div>
+<div class="tab" data-p="p-ode">微分方程式</div>
+<div class="tab" data-p="p-cmp">複素数・三角</div>
+<div class="tab" data-p="p-seq">数列・漸化式</div>
+<div class="tab" data-p="p-prb">確率・統計推定</div>
+<div class="tab" data-p="p-num">整数論・合同式</div>
+</div>
+
+<!-- 1. 線形代数（3x3行列・固有値・3Dベクトル） -->
+<div class="panel act" id="p-lin">
+<h2>線形代数（3×3行列式・逆行列・固有値 ＆ 3次元ベクトル）</h2>
+<h3>① 3×3 正方行列 A（行列式 det(A)・逆行列 A⁻¹・トレース）</h3>
+<div class="m3" id="m3-box">
+<input id="m00" type="number" value="2"><input id="m01" type="number" value="1"><input id="m02" type="number" value="1">
+<input id="m10" type="number" value="1"><input id="m11" type="number" value="3"><input id="m12" type="number" value="2">
+<input id="m20" type="number" value="1"><input id="m21" type="number" value="0"><input id="m22" type="number" value="0">
+</div>
+<button class="btn" id="lin-m3-run">3×3行列を解析（行列式・逆行列・2×2部分固有値）</button>
+<div class="res" id="lin-m3-res">行列成分を入力してボタンを押してください。</div>
+
+<h3>② 3次元ベクトル（内積 a・b / 外積 a×b / 大きさ / なす角 θ）</h3>
+<div class="row">
+<div class="col"><label>ベクトル a (x, y, z)</label><input type="text" id="vec-a" value="2, -1, 3"></div>
+<div class="col"><label>ベクトル b (x, y, z)</label><input type="text" id="vec-b" value="1, 4, -2"></div>
+<div class="col"><label>&nbsp;</label><button class="btn g" id="vec-run">ベクトル解析</button></div>
+</div>
+<div class="res" id="vec-res">成分をカンマ区切りで入力してください。</div>
+</div>
+
+<!-- 2. 解析学（極限・高階微分・テイラー展開・定積分） -->
+<div class="panel" id="p-ana">
+<h2>解析学（極限 lim・高階微分・マクローリン展開・定積分）</h2>
+<div class="row">
+<div class="col" style="flex:2"><label>関数 f(x)（sin, cos, tan, exp, log, sqrt, pi, e 対応）</label><input type="text" id="an-fn" value="sin(x) / x"></div>
+<div class="col"><label>極限・微分点 a</label><input type="number" id="an-a" value="0" step="any"></div>
+</div>
+<div class="row">
+<div class="col"><label>定積分 下端</label><input type="number" id="an-s" value="0" step="any"></div>
+<div class="col"><label>定積分 上端</label><input type="number" id="an-e" value="3.14159265" step="any"></div>
+<div class="col"><label>&nbsp;</label><button class="btn" id="an-run">極限・微積分・展開</button></div>
+</div>
+<div class="res" id="an-res">関数式を入力してください（例: sin(x)/x の x→0 極限も数値解析可能）。</div>
+<canvas id="an-cv" width="600" height="220"></canvas>
+</div>
+
+<!-- 3. 微分方程式（ルンゲ=クッタ法） -->
+<div class="panel" id="p-ode">
+<h2>常微分方程式ソルバー（dy/dx = f(x, y) ・ 4次ルンゲ＝クッタ法）</h2>
+<div class="row">
+<div class="col" style="flex:2"><label>微分方程式 dy/dx = f(x, y)（例: y / x + y / x^2 - y）</label><input type="text" id="od-fn" value="x - y"></div>
+</div>
+<div class="row">
+<div class="col"><label>初期値 x₀</label><input type="number" id="od-x0" value="0" step="any"></div>
+<div class="col"><label>初期値 y(x₀)</label><input type="number" id="od-y0" value="1" step="any"></div>
+<div class="col"><label>求める点 x₁</label><input type="number" id="od-x1" value="2" step="any"></div>
+<div class="col"><label>&nbsp;</label><button class="btn" id="od-run">数値解＆解曲線</button></div>
+</div>
+<div class="res" id="od-res">微分方程式と初期条件を入力してください。</div>
+<canvas id="od-cv" width="600" height="220"></canvas>
+</div>
+
+<!-- 4. 複素数・極形式・ド・モアブルの定理 -->
+<div class="panel" id="p-cmp">
+<h2>複素数平面・極形式・ド・モアブルの定理（zⁿ）</h2>
+<div class="row">
+<div class="col"><label>実部 a</label><input type="number" id="cm-a" value="1" step="any"></div>
+<div class="col"><label>虚部 b</label><input type="number" id="cm-b" value="1.7320508" step="any"></div>
+<div class="col"><label>累乗 n (zⁿ)</label><input type="number" id="cm-n" value="6" step="1"></div>
+<div class="col"><label>&nbsp;</label><button class="btn" id="cm-run">複素数解析</button></div>
+</div>
+<div class="res" id="cm-res">複素数 z = a + bi を入力してください。</div>
+</div>
+
+<!-- 5. 数列・漸化式・無限級数 -->
+<div class="panel" id="p-seq">
+<h2>漸化式（aₙ₊₁ = p aₙ + q）一般項導出 ＆ 総和 Σ</h2>
+<div class="row">
+<div class="col"><label>初項 a₁</label><input type="number" id="sq-a1" value="3" step="any"></div>
+<div class="col"><label>係数 p</label><input type="number" id="sq-p" value="2" step="any"></div>
+<div class="col"><label>定数 q</label><input type="number" id="sq-q" value="5" step="any"></div>
+<div class="col"><label>項数 n</label><input type="number" id="sq-n" value="10" min="1" max="100"></div>
+</div>
+<button class="btn" id="sq-run">一般項の公式・第n項・初項から第n項までの和を導出</button>
+<div class="res" id="sq-res">漸化式のパラメータを入力してください。</div>
+</div>
+
+<!-- 6. 確率分布（二項・ポアソン・正規）・信頼区間推定 -->
+<div class="panel" id="p-prb">
+<h2>確率分布（二項・ポアソン・正規）＆ 母平均の信頼区間推定</h2>
+<div class="row">
+<div class="col"><label>分布</label><select id="pb-t"><option value="bin">二項分布 B(n, p)</option><option value="poi">ポアソン分布 Po(λ)</option><option value="nrm">正規分布 N(μ, σ²)</option></select></div>
+<div class="col"><label>パラメータ1 (n / λ / μ)</label><input type="number" id="pb-1" value="20" step="any"></div>
+<div class="col"><label>パラメータ2 (p / - / σ)</label><input type="number" id="pb-2" value="0.3" step="any"></div>
+<div class="col"><label>値 k (または x)</label><input type="number" id="pb-k" value="6" step="any"></div>
+</div>
+<button class="btn" id="pb-run">期待値・分散・確率 P(X=k) / P(X≦k) を計算</button>
+<div class="res" id="pb-res">分布を選択して計算してください。</div>
+
+<h3>標本データからの母平均 95%・99% 信頼区間推定（大学統計学）</h3>
+<div class="row">
+<div class="col"><label>標本サイズ n</label><input type="number" id="ci-n" value="100" min="2"></div>
+<div class="col"><label>標本平均 x̄</label><input type="number" id="ci-m" value="64.5" step="any"></div>
+<div class="col"><label>不偏標準偏差 s</label><input type="number" id="ci-s" value="12.0" step="any"></div>
+<div class="col"><label>&nbsp;</label><button class="btn g" id="ci-run">信頼区間</button></div>
+</div>
+<div class="res" id="ci-res">標本統計量を入力してください。</div>
+</div>
+
+<!-- 7. 整数論・一次合同式・ユークリッドの互除法 -->
+<div class="panel" id="p-num">
+<h2>整数論（一次合同式 ax ≡ b (mod m)・モジュラ逆元・互除法）</h2>
+<div class="row">
+<div class="col"><label>a</label><input type="number" id="nm-a" value="17"></div>
+<div class="col"><label>b</label><input type="number" id="nm-b" value="1"></div>
+<div class="col"><label>法 m (mod m)</label><input type="number" id="nm-m" value="43" min="2"></div>
+<div class="col"><label>&nbsp;</label><button class="btn" id="nm-run">合同式を解く</button></div>
+</div>
+<div class="res" id="nm-res">ax ≡ b (mod m) の係数を入力してください（b=1 でモジュラ逆元を計算）。</div>
+</div>
+</div>
+<script>
+document.querySelectorAll("#tabs .tab").forEach(function(t) {
+  t.onclick = function() {
+    document.querySelectorAll("#tabs .tab").forEach(function(x) { x.classList.remove("act"); });
+    document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("act"); });
+    t.classList.add("act");
+    var target = document.getElementById(t.getAttribute("data-p"));
+    if (target) target.classList.add("act");
+  };
+});
+
+function parseFn(expr, vars) {
+  var s = String(expr)
+    .replace(/[！-～]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[×・]/g, "*").replace(/[÷／]/g, "/").replace(/[−–—]/g, "-")
+    .replace(/\^/g, "**")
+    .replace(/\bsin\b/g, "Math.sin").replace(/\bcos\b/g, "Math.cos").replace(/\btan\b/g, "Math.tan")
+    .replace(/\bexp\b/g, "Math.exp").replace(/\blog\b/g, "Math.log").replace(/\bsqrt\b/g, "Math.sqrt")
+    .replace(/\babs\b/g, "Math.abs").replace(/\bpi\b|π/gi, "Math.PI").replace(/\be\b/g, "Math.E")
+    .replace(/(\d)([a-zA-Z(])/g, "$1*$2");
+  return new Function(vars || "x", "return " + s + ";");
+}
+
+// 1-1. 3x3行列計算
+document.getElementById("lin-m3-run").onclick = function() {
+  var m = [];
+  for (var r = 0; r < 3; r++) {
+    m[r] = [];
+    for (var c = 0; c < 3; c++) m[r][c] = parseFloat(document.getElementById("m" + r + c).value) || 0;
+  }
+  var det = m[0][0]*(m[1][1]*m[2][2] - m[1][2]*m[2][1])
+          - m[0][1]*(m[1][0]*m[2][2] - m[1][2]*m[2][0])
+          + m[0][2]*(m[1][0]*m[2][1] - m[1][1]*m[2][0]);
+  var tr = m[0][0] + m[1][1] + m[2][2];
+
+  // 左上2x2の固有値
+  var tr2 = m[0][0] + m[1][1], det2 = m[0][0]*m[1][1] - m[0][1]*m[1][0];
+  var disc2 = tr2*tr2 - 4*det2;
+  var eigStr = disc2 >= 0
+    ? Number(((tr2 + Math.sqrt(disc2))/2).toFixed(4)) + " , " + Number(((tr2 - Math.sqrt(disc2))/2).toFixed(4))
+    : Number((tr2/2).toFixed(4)) + " ± " + Number((Math.sqrt(-disc2)/2).toFixed(4)) + "i";
+
+  var out = "【3×3行列 解析結果】\n・行列式 det(A) = " + det + " ／ トレース tr(A) = " + tr + "\n";
+  out += "・左上2×2部分行列の固有値 λ = " + eigStr + "\n────────────────────\n";
+  if (Math.abs(det) < 1e-11) {
+    out += "■ 逆行列 A⁻¹：det(A) = 0 のため存在しません（正則ではありません）。";
+  } else {
+    var inv = [
+      [(m[1][1]*m[2][2]-m[1][2]*m[2][1])/det, (m[0][2]*m[2][1]-m[0][1]*m[2][2])/det, (m[0][1]*m[1][2]-m[0][2]*m[1][1])/det],
+      [(m[1][2]*m[2][0]-m[1][0]*m[2][2])/det, (m[0][0]*m[2][2]-m[0][2]*m[2][0])/det, (m[0][2]*m[1][0]-m[0][0]*m[1][2])/det],
+      [(m[1][0]*m[2][1]-m[1][1]*m[2][0])/det, (m[0][1]*m[2][0]-m[0][0]*m[2][1])/det, (m[0][0]*m[1][1]-m[0][1]*m[1][0])/det]
+    ];
+    out += "■ 逆行列 A⁻¹ =\n" + inv.map(function(row) {
+      return "[ " + row.map(function(v) { return Number(v.toFixed(4)); }).join(" ,  ") + " ]";
+    }).join("\n");
+  }
+  document.getElementById("lin-m3-res").textContent = out;
+};
+
+// 1-2. 3次元ベクトル
+document.getElementById("vec-run").onclick = function() {
+  var a = document.getElementById("vec-a").value.split(/[,、\s]+/).map(Number);
+  var b = document.getElementById("vec-b").value.split(/[,、\s]+/).map(Number);
+  if (a.length < 3 || b.length < 3) return;
+  var dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  var cx = a[1]*b[2] - a[2]*b[1], cy = a[2]*b[0] - a[0]*b[2], cz = a[0]*b[1] - a[1]*b[0];
+  var na = Math.hypot(a[0], a[1], a[2]), nb = Math.hypot(b[0], b[1], b[2]);
+  var cosT = (na && nb) ? Math.max(-1, Math.min(1, dot / (na * nb))) : 0;
+  var deg = Math.acos(cosT) * 180 / Math.PI;
+  document.getElementById("vec-res").textContent =
+    "【3次元ベクトル解析】\n・内積 a・b = " + dot + "\n・外積 a×b = (" + cx + ", " + cy + ", " + cz + ")\n" +
+    "・大きさ |a| = " + Number(na.toFixed(5)) + " ,  |b| = " + Number(nb.toFixed(5)) + "\n・なす角 θ = " + Number(deg.toFixed(3)) + "° （cosθ = " + Number(cosT.toFixed(5)) + "）";
+};
+
+// 2. 極限・高階微分・テイラー展開・定積分
+document.getElementById("an-run").onclick = function() {
+  var expr = document.getElementById("an-fn").value.trim();
+  var a = parseFloat(document.getElementById("an-a").value);
+  var s = parseFloat(document.getElementById("an-s").value);
+  var e = parseFloat(document.getElementById("an-e").value);
+  try {
+    var f = parseFn(expr, "x");
+    var eps = 1e-5;
+    var limR = f(a + eps), limL = f(a - eps);
+    var limVal = Math.abs(limR - limL) < 1e-3 ? Number(((limR + limL)/2).toFixed(6)) : "左右極限不一致（発散/不連続）";
+    var h = 1e-4;
+    var d1 = (f(a + h) - f(a - h)) / (2 * h);
+    var d2 = (f(a + h) - 2*f(a) + f(a - h)) / (h * h);
+    var d3 = (f(a + 2*h) - 2*f(a + h) + 2*f(a - h) - f(a - 2*h)) / (2 * h * h * h);
+
+    // マクローリン展開（x=0付近の3次近似）
+    var f0 = isFinite(f(0)) ? f(0) : limVal;
+    var m1 = (f(h) - f(-h)) / (2*h);
+    var m2 = (f(h) - 2*f(0) + f(-h)) / (h*h);
+    var m3 = (f(2*h) - 2*f(h) + 2*f(-h) - f(-2*h)) / (2*h*h*h);
+
+    var N = 800, dx = (e - s) / N, sum = (isFinite(f(s)) ? f(s) : f(s+1e-7)) + (isFinite(f(e)) ? f(e) : f(e-1e-7));
+    for (var i = 1; i < N; i++) sum += (i % 2 === 0 ? 2 : 4) * f(s + i * dx);
+    var integ = (dx / 3) * sum;
+
+    var out = "【大学解析学 結果】 f(x) = " + expr + "\n";
+    out += "・極限 lim(x→" + a + ") f(x) = " + limVal + "\n";
+    out += "・1階微分 f'(" + a + ") = " + Number(d1.toFixed(5)) + " ／ 2階微分 f''(" + a + ") = " + Number(d2.toFixed(4)) + " ／ 3階微分 f'''(" + a + ") = " + Number(d3.toFixed(3)) + "\n";
+    out += "・定積分 ∫[" + s + "→" + e + "] f(x)dx = " + Number(integ.toFixed(6)) + "\n";
+    if (isFinite(f0)) {
+      out += "・マクローリン展開(3次近似)： " + Number(f0.toFixed(3)) + " + (" + Number(m1.toFixed(3)) + ")x + (" + Number((m2/2).toFixed(3)) + ")x² + (" + Number((m3/6).toFixed(3)) + ")x³";
+    }
+    document.getElementById("an-res").textContent = out;
+
+    var cv = document.getElementById("an-cv"), g = cv.getContext("2d"), w = cv.width, ch = cv.height;
+    g.clearRect(0, 0, w, ch);
+    var minX = Math.min(s, e, a) - 3, maxX = Math.max(s, e, a) + 3, minY = -3, maxY = 3;
+    var toPx = function(xv) { return ((xv - minX) / (maxX - minX)) * w; };
+    var toPy = function(yv) { return ch - ((yv - minY) / (maxY - minY)) * ch; };
+    g.strokeStyle = "#334155"; g.beginPath(); g.moveTo(0, toPy(0)); g.lineTo(w, toPy(0)); g.moveTo(toPx(0), 0); g.lineTo(toPx(0), ch); g.stroke();
+    g.strokeStyle = "#38bdf8"; g.lineWidth = 2.5; g.beginPath();
+    var pen = false;
+    for (var px = 0; px <= w; px += 2) {
+      var xv = minX + (maxX - minX) * (px / w), yv = f(xv);
+      if (!isFinite(yv) || Math.abs(yv) > 20) { pen = false; continue; }
+      if (!pen) { g.moveTo(px, toPy(yv)); pen = true; } else { g.lineTo(px, toPy(yv)); }
+    }
+    g.stroke();
+  } catch (err) { document.getElementById("an-res").textContent = "数式構文エラーです。"; }
+};
+
+// 3. 常微分方程式（4次ルンゲ＝クッタ法）
+document.getElementById("od-run").onclick = function() {
+  var expr = document.getElementById("od-fn").value.trim();
+  var x0 = parseFloat(document.getElementById("od-x0").value);
+  var y0 = parseFloat(document.getElementById("od-y0").value);
+  var x1 = parseFloat(document.getElementById("od-x1").value);
+  try {
+    var f = parseFn(expr, "x,y");
+    var steps = 400, h = (x1 - x0) / steps, x = x0, y = y0;
+    var pts = [{ x: x, y: y }];
+    for (var i = 0; i < steps; i++) {
+      var k1 = h * f(x, y);
+      var k2 = h * f(x + h/2, y + k1/2);
+      var k3 = h * f(x + h/2, y + k2/2);
+      var k4 = h * f(x + h, y + k3);
+      y += (k1 + 2*k2 + 2*k3 + k4) / 6;
+      x += h;
+      pts.push({ x: x, y: y });
+    }
+    document.getElementById("od-res").textContent =
+      "【常微分方程式 数値解（RK4法）】\n・方程式： dy/dx = " + expr + " ／ 初期条件： y(" + x0 + ") = " + y0 + "\n★ 求める点での値： y(" + x1 + ") = " + Number(y.toFixed(6));
+
+    var cv = document.getElementById("od-cv"), g = cv.getContext("2d"), w = cv.width, ch = cv.height;
+    g.clearRect(0, 0, w, ch);
+    var ys = pts.map(function(p) { return p.y; }).filter(isFinite);
+    var minY = Math.min.apply(null, ys) - 1, maxY = Math.max.apply(null, ys) + 1;
+    var toPx = function(xv) { return ((xv - Math.min(x0, x1)) / (Math.abs(x1 - x0) || 1)) * (w - 40) + 20; };
+    var toPy = function(yv) { return ch - 20 - ((yv - minY) / (maxY - minY)) * (ch - 40); };
+    g.strokeStyle = "#f59e0b"; g.lineWidth = 2.5; g.beginPath();
+    pts.forEach(function(p, idx) { if (idx === 0) g.moveTo(toPx(p.x), toPy(p.y)); else g.lineTo(toPx(p.x), toPy(p.y)); });
+    g.stroke();
+  } catch (err) { document.getElementById("od-res").textContent = "微分方程式の構文エラーです。"; }
+};
+</script>
+<script>
+// 4. 複素数・極形式・ド・モアブルの定理
+document.getElementById("cm-run").onclick = function() {
+  var a = parseFloat(document.getElementById("cm-a").value) || 0;
+  var b = parseFloat(document.getElementById("cm-b").value) || 0;
+  var n = parseInt(document.getElementById("cm-n").value, 10) || 1;
+  var r = Math.hypot(a, b);
+  var theta = Math.atan2(b, a);
+  var deg = theta * 180 / Math.PI;
+  var rn = Math.pow(r, n);
+  var nTheta = n * theta;
+  var reN = rn * Math.cos(nTheta);
+  var imN = rn * Math.sin(nTheta);
+  var sign = b >= 0 ? " + " : " - ";
+  var signN = imN >= 0 ? " + " : " - ";
+  document.getElementById("cm-res").textContent =
+    "【複素数解析・ド・モアブルの定理】\n" +
+    "・元の複素数 z = " + a + sign + Math.abs(b) + "i\n" +
+    "・絶対値 r = |z| = " + Number(r.toFixed(5)) + " ／ 偏角 θ = " + Number(deg.toFixed(2)) + "° （" + Number(theta.toFixed(4)) + " rad）\n" +
+    "・極形式： z = " + Number(r.toFixed(4)) + "(cos " + Number(deg.toFixed(1)) + "° + i sin " + Number(deg.toFixed(1)) + "°)\n" +
+    "★ " + n + "乗 z^" + n + " = " + Number(reN.toFixed(5)) + signN + Math.abs(Number(imN.toFixed(5))) + "i";
+};
+
+// 5. 漸化式（a_{n+1} = p a_n + q）一般項・第n項・総和
+document.getElementById("sq-run").onclick = function() {
+  var a1 = parseFloat(document.getElementById("sq-a1").value);
+  var p = parseFloat(document.getElementById("sq-p").value);
+  var q = parseFloat(document.getElementById("sq-q").value);
+  var n = Math.max(1, Math.min(100, parseInt(document.getElementById("sq-n").value, 10) || 10));
+
+  var seq = [a1];
+  for (var i = 1; i < n; i++) seq.push(p * seq[i - 1] + q);
+  var sumN = seq.reduce(function(acc, v) { return acc + v; }, 0);
+
+  var formulaStr = "";
+  if (Math.abs(p - 1) < 1e-12) {
+    formulaStr = "a_n = " + a1 + " + " + q + "(n - 1)  （等差数列）";
+  } else {
+    var alpha = q / (1 - p);
+    var diff1 = a1 - alpha;
+    formulaStr = "特性方程式 α = " + Number(alpha.toFixed(4)) + " より\na_n = (" + Number(diff1.toFixed(4)) + ") · (" + p + ")^(n-1) + (" + Number(alpha.toFixed(4)) + ")";
+  }
+  document.getElementById("sq-res").textContent =
+    "【漸化式 解析結果】 a_{n+1} = " + p + " a_n + " + (q >= 0 ? "+ " + q : "- " + Math.abs(q)) + " （初項 a₁ = " + a1 + "）\n" +
+    "・一般項： " + formulaStr + "\n" +
+    "★ 第" + n + "項 a_" + n + " = " + Number(seq[n - 1].toFixed(6)) + " ／ 初項〜第" + n + "項の和 S_" + n + " = " + Number(sumN.toFixed(6));
+};
+
+// 6-1. 確率分布（二項・ポアソン・正規）
+function comb(n, k) {
+  if (k < 0 || k > n) return 0;
+  k = Math.min(k, n - k);
+  var r = 1;
+  for (var i = 0; i < k; i++) r = r * (n - i) / (i + 1);
+  return r;
+}
+function normCdf(z) {
+  var t = 1 / (1 + 0.2316419 * Math.abs(z));
+  var d = 0.3989423 * Math.exp(-z * z / 2);
+  var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z >= 0 ? 1 - p : p;
+}
+
+document.getElementById("pb-run").onclick = function() {
+  var t = document.getElementById("pb-t").value;
+  var p1 = parseFloat(document.getElementById("pb-1").value);
+  var p2 = parseFloat(document.getElementById("pb-2").value);
+  var k = parseFloat(document.getElementById("pb-k").value);
+  if (t === "bin") {
+    var n = Math.floor(p1), pr = p2, ki = Math.floor(k);
+    var pmf = comb(n, ki) * Math.pow(pr, ki) * Math.pow(1 - pr, n - ki);
+    var cdf = 0;
+    for (var i = 0; i <= ki; i++) cdf += comb(n, i) * Math.pow(pr, i) * Math.pow(1 - pr, n - i);
+    document.getElementById("pb-res").textContent =
+      "【二項分布 B(" + n + ", " + pr + ")】 期待値 E[X] = " + Number((n * pr).toFixed(4)) + " ／ 分散 V[X] = " + Number((n * pr * (1 - pr)).toFixed(4)) + "\n" +
+      "★ P(X = " + ki + ") = " + Number(pmf.toFixed(6)) + " ／ 累積 P(X ≦ " + ki + ") = " + Number(cdf.toFixed(6));
+  } else if (t === "poi") {
+    var lam = p1, ki = Math.floor(k);
+    var pmf = Math.pow(lam, ki) * Math.exp(-lam) / (function fact(x){ var r=1; for(var i=2;i<=x;i++) r*=i; return r; })(ki);
+    var cdf = 0, term = Math.exp(-lam);
+    for (var i = 0; i <= ki; i++) { cdf += term; term *= lam / (i + 1); }
+    document.getElementById("pb-res").textContent =
+      "【ポアソン分布 Po(" + lam + ")】 期待値 E[X] = " + lam + " ／ 分散 V[X] = " + lam + "\n" +
+      "★ P(X = " + ki + ") = " + Number(pmf.toFixed(6)) + " ／ 累積 P(X ≦ " + ki + ") = " + Number(cdf.toFixed(6));
+  } else {
+    var mu = p1, sig = p2;
+    if (!(sig > 0)) return;
+    var z = (k - mu) / sig;
+    var cdf = normCdf(z);
+    document.getElementById("pb-res").textContent =
+      "【正規分布 N(" + mu + ", " + sig + "²)】 標準化 Z = " + Number(z.toFixed(4)) + "\n" +
+      "★ 下側確率 P(X ≦ " + k + ") = " + Number(cdf.toFixed(6)) + " （" + Number((cdf * 100).toFixed(2)) + "%）";
+  }
+};
+
+// 6-2. 母平均の信頼区間推定
+document.getElementById("ci-run").onclick = function() {
+  var n = parseInt(document.getElementById("ci-n").value, 10);
+  var mean = parseFloat(document.getElementById("ci-m").value);
+  var s = parseFloat(document.getElementById("ci-s").value);
+  if (!(n >= 2 && s >= 0)) return;
+  var se = s / Math.sqrt(n);
+  var m95 = 1.96 * se, m99 = 2.576 * se;
+  document.getElementById("ci-res").textContent =
+    "【母平均 μ の信頼区間推定】 標準誤差 SE = " + Number(se.toFixed(5)) + "\n" +
+    "★ 95%信頼区間： [ " + Number((mean - m95).toFixed(4)) + " ,  " + Number((mean + m95).toFixed(4)) + " ] （±" + Number(m95.toFixed(4)) + "）\n" +
+    "★ 99%信頼区間： [ " + Number((mean - m99).toFixed(4)) + " ,  " + Number((mean + m99).toFixed(4)) + " ] （±" + Number(m99.toFixed(4)) + "）";
+};
+
+// 7. 整数論・一次合同式 ax ≡ b (mod m)
+document.getElementById("nm-run").onclick = function() {
+  var a = parseInt(document.getElementById("nm-a").value, 10);
+  var b = parseInt(document.getElementById("nm-b").value, 10);
+  var m = parseInt(document.getElementById("nm-m").value, 10);
+  if (!(m >= 2)) return;
+  function extGcd(x, y) {
+    if (y === 0) return { g: Math.abs(x), u: x >= 0 ? 1 : -1, v: 0 };
+    var nxt = extGcd(y, x % y);
+    return { g: nxt.g, u: nxt.v, v: nxt.u - Math.floor(x / y) * nxt.v };
+  }
+  var res = extGcd(a, m);
+  var bMod = ((b % m) + m) % m;
+  if (bMod % res.g !== 0) {
+    document.getElementById("nm-res").textContent =
+      "【一次合同式】 " + a + "x ≡ " + b + " (mod " + m + ")\n・gcd(" + a + ", " + m + ") = " + res.g + " は " + bMod + " を割り切らないため、解は存在しません。";
+    return;
+  }
+  var x0 = (((res.u * (bMod / res.g)) % (m / res.g)) + (m / res.g)) % (m / res.g);
+  var sols = [];
+  for (var k = 0; k < res.g; k++) sols.push(x0 + k * (m / res.g));
+  document.getElementById("nm-res").textContent =
+    "【一次合同式 解法】 " + a + "x ≡ " + b + " (mod " + m + ")\n" +
+    "・最大公約数 gcd(" + a + ", " + m + ") = " + res.g + "\n" +
+    "★ mod " + m + " における解： x ≡ " + sols.join(" , ") + "  (mod " + (m / res.g) + ")";
+};
+
+// オンデマンド軽量カメラ起動ボタン（必要な時だけカメラ映像を表示）
+(function() {
+  var wrap = document.querySelector(".wrap");
+  if (!wrap) return;
+  var box = document.createElement("div");
+  box.style.marginTop = "10px";
+  box.style.textAlign = "center";
+  box.innerHTML =
+    "<button class='btn g' id='cam-toggle-btn' style='max-width:340px'>📷 カメラ起動（手書き数式の撮影確認・オンデマンド）</button>" +
+    "<div id='cam-area' style='display:none;margin-top:8px'>" +
+      "<video id='cam-vid' autoplay playsinline style='width:100%;max-width:420px;border-radius:8px;border:1px solid #38bdf8;background:#000'></video>" +
+      "<div style='margin-top:6px'><button class='btn' id='cam-stop-btn' style='max-width:200px;background:#475569'>カメラを停止</button></div>" +
+    "</div>";
+  wrap.appendChild(box);
+  var stream = null;
+  document.getElementById("cam-toggle-btn").onclick = async function() {
+    var area = document.getElementById("cam-area");
+    var vid = document.getElementById("cam-vid");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      vid.srcObject = stream;
+      area.style.display = "block";
+    } catch (e) {
+      alert("カメラのアクセス許可が必要です（またはカメラ非対応の環境です）。");
+    }
+  };
+  document.getElementById("cam-stop-btn").onclick = function() {
+    if (stream) { stream.getTracks().forEach(function(tr) { tr.stop(); }); stream = null; }
+    document.getElementById("cam-area").style.display = "none";
+  };
+})();
+</script>
+</body>
+</html>
