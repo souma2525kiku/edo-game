@@ -746,3 +746,36 @@ document.getElementById("c-res").textContent = "微分係数 f'(" + a + ") = " +
   </script>
 </body>
 </html>
+<script>
+// 重い外部ライブラリ(Tesseract)の読み込みを停止して爆速化
+document.querySelectorAll("script[src*='tesseract']").forEach(function(s) {
+  s.remove();
+});
+
+// カメラ入力欄を「軽量・高速画像プレビュー＋手入力補助」に切り替え
+var camIn = document.getElementById("cam-in");
+var camSt = document.getElementById("cam-st");
+if (camSt) {
+  camSt.textContent = "※写真を表示しながら下の欄に数式を打ち込んで即座に解けます（超軽量モード）。";
+}
+if (camIn) {
+  camIn.onchange = function(e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var pBox = document.getElementById("cam-prev-box");
+    var cv = document.getElementById("cam-proc-cv");
+    var img = new Image();
+    img.onload = function() {
+      cv.width = 400;
+      cv.height = Math.round(400 * (img.height / Math.max(1, img.width)));
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      if (pBox) pBox.style.display = "block";
+      if (camSt) {
+        camSt.style.color = "#22c55e";
+        camSt.textContent = "写真を表示しました！見ながら下の欄に式を入力して「自動判定して解く」を押してください。";
+      }
+    };
+    img.src = URL.createObjectURL(file);
+  };
+}
+</script>
