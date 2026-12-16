@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>SOUMA クリエイティブ・ラボ｜自作ゲーム＆理系ツール公式ポータル</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:sans-serif;background:radial-gradient(circle at top,#1e293b,#060913 75%);color:#f8fafc;min-height:100vh;padding:14px}
+.wrap{max-width:780px;margin:0 auto}
+header{text-align:center;padding:20px 12px;border:2px solid #f59e0b;border-radius:16px;background:rgba(15,23,42,0.85);box-shadow:0 0 30px rgba(245,158,11,0.2);margin-bottom:16px}
+.badge{display:inline-block;background:#b45309;color:#fde047;font-size:11px;font-weight:bold;padding:3px 10px;border-radius:20px;margin-bottom:8px;letter-spacing:1px}
+h1{font-size:1.55rem;color:#fde047;margin-bottom:6px;text-shadow:0 2px 10px rgba(234,179,8,0.4)}
+.sub{color:#cbd5e1;font-size:12.5px}
+.sec-title{color:#38bdf8;font-size:1.05rem;font-weight:bold;margin:16px 0 8px;padding-left:8px;border-left:4px solid #38bdf8}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;transition:0.2s}
+.card.gold{border-color:#f59e0b;background:linear-gradient(145deg,#1e293b,#291d0a)}
+.card.blue{border-color:#0284c7;background:linear-gradient(145deg,#1e293b,#0c2238)}
+.card h2{font-size:1.1rem;color:#fcd34d;margin-bottom:6px}
+.card.blue h2{color:#7dd3fc}
+.card p{font-size:12px;color:#cbd5e1;line-height:1.6;margin-bottom:12px}
+.btn{display:block;width:100%;text-align:center;padding:10px;border-radius:8px;font-weight:bold;font-size:13px;text-decoration:none;color:#0f172a;background:linear-gradient(135deg,#fde047,#f59e0b);cursor:pointer;border:none}
+.btn.b{color:#fff;background:linear-gradient(135deg,#38bdf8,#0284c7)}
+.btn.sub-btn{background:#334155;color:#f8fafc;margin-top:6px;font-size:12px;padding:8px}
+.share-box{margin-top:18px;background:#0f172a;border:1px solid #475569;border-radius:12px;padding:14px;text-align:center}
+#qr-box{display:none;margin-top:12px}
+#qr-box img{background:#fff;padding:8px;border-radius:8px;width:160px;height:160px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="badge">OFFICIAL PORTFOLIO</div>
+<h1>SOUMA クリエイティブ・ラボ</h1>
+<div class="sub">ブラウザで今すぐ遊べる歴史シミュレーション＆高機能理系ツール集</div>
+</header>
+
+<div class="sec-title">🏯 歴史都市運営シミュレーション（ゲーム作品）</div>
+<div class="grid">
+<div class="card gold">
+<div>
+<h2>大江戸・八都都市運営伝 Ver.3 決定版</h2>
+<p>江戸・大坂・京都など八大都市を統治！四季の変化・偉人イベント・列強外交・フリー景観モード＆辛口AI採点を搭載した最新決定版。</p>
+</div>
+<div>
+<a class="btn" href="v3.html">▶ Ver.3 決定版をプレイ</a>
+<a class="btn sub-btn" href="v2.html">Ver.2（6倍マップ版）を開く</a>
+<a class="btn sub-btn" href="index.html">Ver.1（初代クラシック版）を開く</a>
+</div>
+</div>
+
+<div class="card">
+<div>
+<h2>🚧 次期大型アプデ準備中（Ver.4 覇王編）</h2>
+<p>戦国・幕末の「合戦バトル」、巨大ランドマーク建築、和風サウンド（BGM・効果音）を搭載した最新作を現在開発中！</p>
+</div>
+<button class="btn sub-btn" onclick="alert('次のステップでVer.4の機能を追加します！')">アップデート待機中</button>
+</div>
+</div>
+
+<div class="sec-title">📐 高機能・理系＆数学解析ツール（Webアプリ）</div>
+<div class="grid">
+<div class="card blue">
+<div>
+<h2>究極・高校＆大学数学解析ソルバー</h2>
+<p>3×3行列・固有値・3次元ベクトル・極限・高階微分・テイラー展開・微分方程式・複素数・漸化式・信頼区間推定・一次合同式を一瞬で解析。</p>
+</div>
+<a class="btn b" href="univ-math.html">▶ 大学・高校数学ソルバーを開く</a>
+</div>
+
+<div class="card blue">
+<div>
+<h2>万能数学・確率統計＆歴史的難問ソルバー</h2>
+<p>中1〜中3全分野、一次〜三次・連立方程式の途中式＆分数√表示、比例反比例グラフ、確率密度曲線、フェルマーの最終定理・四色定理検証。</p>
+</div>
+<div>
+<a class="btn b" href="math4.html">▶ 万能数学＆歴史的難問を開く</a>
+<a class="btn sub-btn" href="math.html">ツェラーの公式・基本理系版（初代）</a>
+</div>
+</div>
+</div>
+
+<div class="share-box">
+<b style="color:#fcd34d;font-size:13px">📱 友達や先輩にこのポータルサイトを共有する</b>
+<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+<button class="btn" style="width:auto;padding:8px 16px" onclick="copyPortalUrl()">URLをコピー</button>
+<button class="btn b" style="width:auto;padding:8px 16px" onclick="toggleQr()">スマホ用QRコードを表示</button>
+</div>
+<div id="qr-box">
+<img id="qr-img" alt="QR Code">
+<div style="font-size:11px;color:#94a3b8;margin-top:4px">カメラで読み取るとそのまま開けます</div>
+</div>
+</div>
+</div>
+
+<script>
+function copyPortalUrl() {
+  var url = window.location.href.split("?")[0];
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(function() { alert("ポータルのURLをコピーしました！\n" + url); });
+  } else {
+    prompt("以下のURLをコピーしてください：", url);
+  }
+}
+function toggleQr() {
+  var box = document.getElementById("qr-box");
+  var img = document.getElementById("qr-img");
+  if (box.style.display === "block") {
+    box.style.display = "none";
+  } else {
+    var url = encodeURIComponent(window.location.href.split("?")[0]);
+    img.src = "https://qrserver.com" + url;
+    box.style.display = "block";
+  }
+}
+</script>
+</body>
+</html>
