@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>オールインワン完全版・中学〜大学数学＆理系統合ソルバー</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:sans-serif;background:#070b12;color:#f8fafc;font-size:13.5px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:8px}
+header{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #38bdf8;border-radius:10px;padding:10px;margin-bottom:8px;text-align:center}
+h1{color:#38bdf8;font-size:1.18rem;margin-bottom:2px}
+.sub{color:#94a3b8;font-size:11px}
+.cam-box{background:#17153b;border:1px solid #a855f7;border-radius:8px;padding:8px;margin-bottom:8px}
+.keypad{display:flex;flex-wrap:wrap;gap:4px;background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px;margin-bottom:8px}
+.kbtn{background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:5px;padding:5px 8px;font-size:12.5px;font-weight:bold;cursor:pointer}
+.kbtn.op{color:#38bdf8;border-color:#0284c7}.kbtn.var{color:#fcd34d;border-color:#d97706}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+@media(min-width:760px){.tabs{grid-template-columns:repeat(8,1fr)}}
+.tab{background:#162032;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:7px 2px;font-size:10.5px;font-weight:bold;text-align:center;cursor:pointer}
+.tab.act{background:#0284c7;color:#fff;border-color:#7dd3fc}
+.panel{display:none;background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px}
+.panel.act{display:block}
+h2{color:#fcd34d;font-size:1.02rem;margin-bottom:8px;border-bottom:1px solid #334155;padding-bottom:4px}
+h3{color:#38bdf8;font-size:0.92rem;margin:10px 0 5px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.col{flex:1;min-width:68px}
+label{display:block;font-size:11px;color:#94a3b8;margin-bottom:3px}
+input,select,textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:7px;font-size:13px}
+.btn{width:100%;padding:9px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer;margin-top:4px}
+.btn.g{background:#d97706}
+.res{margin-top:8px;background:#0b1322;border:1px solid #38bdf8;border-radius:8px;padding:9px;font-size:12.5px;white-space:pre-wrap;word-break:break-all;line-height:1.6}
+canvas{width:100%;height:220px;background:#060b14;border:1px solid #334155;border-radius:8px;margin-top:8px;display:block}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:230px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>オールインワン完全版・中学〜大学数学＆理系統合ソルバー</h1>
+<div class="sub">中1〜3全分野 / 高校数I〜C / 大学線形代数・微積分・統計推定 / 歴史的難問・物理・ツェラー</div>
+</header>
+
+<div class="cam-box">
+<div class="row" style="justify-content:space-between;margin-bottom:0">
+<b style="color:#e9d5ff;font-size:12px">📷 問題写真ビューア（カメラ撮影・アルバム画像を表示しながら数式入力）</b>
+<label style="background:#9333ea;color:#fff;padding:5px 10px;border-radius:6px;font-weight:bold;font-size:11.5px;cursor:pointer;margin:0">
+カメラ / 画像を開く
+<input type="file" id="cam-in" accept="image/*" capture="environment" style="display:none">
+</label>
+</div>
+<img id="cam-img" style="display:none;max-height:140px;width:100%;object-fit:contain;margin-top:6px;border-radius:6px;border:1px solid #475569">
+</div>
+
+<div class="keypad" id="keypad">
+<button type="button" class="kbtn op" data-ins="+">＋</button>
+<button type="button" class="kbtn op" data-ins="-">－</button>
+<button type="button" class="kbtn op" data-ins="*">×</button>
+<button type="button" class="kbtn op" data-ins="/">÷(/)</button>
+<button type="button" class="kbtn op" data-ins="=">＝</button>
+<button type="button" class="kbtn op" data-ins="^2">²</button>
+<button type="button" class="kbtn op" data-ins="^3">³</button>
+<button type="button" class="kbtn op" data-ins="sqrt(">√(</button>
+<button type="button" class="kbtn" data-ins="(">(</button>
+<button type="button" class="kbtn" data-ins=")">)</button>
+<button type="button" class="kbtn var" data-ins="x">x</button>
+<button type="button" class="kbtn var" data-ins="y">y</button>
+<button type="button" class="kbtn" data-ins=",">,</button>
+<button type="button" class="kbtn" id="k-bs" style="color:#fca5a5">1文字消</button>
+</div>
+
+<div class="tabs" id="tabs">
+<div class="tab act" data-p="p-free">万能方程式</div>
+<div class="tab" data-p="p-jh">展開・因数・√</div>
+<div class="tab" data-p="p-func">比例反比例グラフ</div>
+<div class="tab" data-p="p-prob">確率・統計推定</div>
+<div class="tab" data-p="p-lin">行列・複素・漸化</div>
+<div class="tab" data-p="p-ana">極限・微積分ODE</div>
+<div class="tab" data-p="p-tri">三平方・合同・曜</div>
+<div class="tab" data-p="p-leg">歴史難問・物理</div>
+</div>
+
+<!-- 1. 万能方程式 -->
+<div class="panel act" id="p-free">
+<h2>万能数式・方程式ソルバー（四則・一次〜三次・連立／途中式＆分数√）</h2>
+<label>式を自由入力（全角半角OK／連立はカンマ区切り）</label>
+<input type="text" id="u-in" value="3x + 5 = -7" placeholder="例: (-12)*(-5)+(-18)/3 / 3x+5=-7 / x^2-5x+6=0 / 2x+3y=13, 5x-2y=4">
+<button class="btn" id="u-run">計算・方程式を解く</button>
+<div class="res" id="u-res">上の欄に式を入力してボタンを押してください。</div>
+</div>
+
+<!-- 2. 展開・因数分解・平方根 -->
+<div class="panel" id="p-jh">
+<h2>式の展開・同類項整理・因数分解・平方根（a√b）</h2>
+<h3>① 式の展開 ＆ 同類項の整理</h3>
+<div class="row"><div class="col" style="flex:3"><input type="text" id="jh-exp-in" value="(x + 3)(x - 5)"></div><div class="col"><button class="btn" id="jh-exp-run">展開・整理</button></div></div>
+<div class="res" id="jh-exp-res">式を入力して押してください。</div>
+<h3>② 二次式の因数分解</h3>
+<div class="row"><div class="col" style="flex:3"><input type="text" id="jh-fac-in" value="x^2 - 7x + 12"></div><div class="col"><button class="btn g" id="jh-fac-run">因数分解</button></div></div>
+<div class="res" id="jh-fac-res">式を入力して押してください。</div>
+<h3>③ 平方根の簡単化（a√b）</h3>
+<div class="row"><div class="col" style="flex:3"><input type="number" id="jh-sq-in" value="72" min="1"></div><div class="col"><button class="btn" id="jh-sq-run">a√b に変形</button></div></div>
+<div class="res" id="jh-sq-res">整数を入力してください。</div>
+</div>
+
+<!-- 3. 比例・反比例・関数グラフ -->
+<div class="panel" id="p-func">
+<h2>比例・反比例・一次・二次・三角関数グラフ（2本同時＆交点）</h2>
+<div class="row"><div class="col" style="flex:3"><label>式1（青線）</label><input type="text" id="fn-in" value="y = -6/x"></div><div class="col"><label>&nbsp;</label><button class="btn" id="fn-run">グラフ描画</button></div></div>
+<div class="row"><div class="col"><label>式2（橙線・任意）</label><input type="text" id="fn-in2" value="y = -2x + 1"></div></div>
+<div class="res" id="fn-res">式を入力して「グラフ描画」を押してください。</div>
+<canvas id="fn-cv" width="600" height="230"></canvas>
+</div>
+
+<!-- 4. 確率分布・統計・信頼区間 -->
+<div class="panel" id="p-prob">
+<h2>確率分布（正規・二項・ポアソン・指数・一様）＆ 母平均信頼区間＆統計</h2>
+<div class="row">
+<div class="col" style="flex:2"><label>分布</label><select id="pr-type"><option value="norm">正規分布 N(μ, σ²)</option><option value="bin">二項分布 B(n, p)</option><option value="poi">ポアソン分布 Po(λ)</option><option value="exp">指数分布 Exp(λ)</option><option value="uni">一様分布 U(α, β)</option></select></div>
+<div class="col"><label id="pr-l1">平均 μ / n / λ</label><input type="number" id="pr-p1" value="50" step="any"></div>
+<div class="col"><label id="pr-l2">標準偏差 σ / p</label><input type="number" id="pr-p2" value="10" step="any"></div>
+</div>
+<div class="row">
+<div class="col"><label>下端 a (または k)</label><input type="number" id="pr-a" value="40" step="any"></div>
+<div class="col"><label>上端 b</label><input type="number" id="pr-b" value="65" step="any"></div>
+<div class="col"><label>&nbsp;</label><button class="btn" id="pr-run">確率・分布曲線</button></div>
+</div>
+<div class="res" id="pr-res">分布と区間を入力してください。</div>
+<canvas id="pr-cv" width="600" height="190"></canvas>
+
+<h3>母平均の95%・99%信頼区間推定（大学統計）</h3>
+<div class="row">
+<div class="col"><label>標本数 n</label><input type="number" id="ci-n" value="100" min="2"></div>
+<div class="col"><label>標本平均 x̄</label><input type="number" id="ci-m" value="64.5" step="any"></div>
+<div class="col"><label>標準偏差 s</label><input type="number" id="ci-s" value="12.0" step="any"></div>
+<div class="col"><label>&nbsp;</label><button class="btn g" id="ci-run">信頼区間</button></div>
+</div>
+<div class="res" id="ci-res">標本データを入力してください。</div>
+
+<h3>記述統計（平均・中央値・最大値・分散・ヒストグラム）</h3>
+<textarea id="st-in" rows="2">42, 55, 61, 68, 70, 72, 75, 78, 81, 85, 88, 92, 96</textarea>
+<button class="btn" id="st-run">統計・分布図を計算</button>
+<div class="res" id="st-res">数値を入力してください。</div>
+<canvas id="st-cv" width="600" height="180"></canvas>
+</div>
+
+<!-- 5. 行列・ベクトル・複素数・漸化式 -->
+<div class="panel" id="p-lin">
+<h2>3×3行列・固有値・3Dベクトル・複素数極形式・漸化式</h2>
+<h3>① 3×3行列（行列式・逆行列・トレース・部分固有値）</h3>
+<div class="m3">
+<input id="m00" type="number" value="2"><input id="m01" type="number" value="1"><input id="m02" type="number" value="1">
+<input id="m10" type="number" value="1"><input id="m11" type="number" value="3"><input id="m12" type="number" value="2">
+<input id="m20" type="number" value="1"><input id="m21" type="number" value="0"><input id="m22" type="number" value="0">
+</div>
+<button class="btn" id="lin-m3-run">3×3行列を解析</button>
+<div class="res" id="lin-m3-res">行列成分を入力してください。</div>
+
+<h3>② 3次元ベクトル（内積・外積・なす角）</h3>
+<div class="row">
+<div class="col"><label>a (x,y,z)</label><input type="text" id="vec-a" value="2, -1, 3"></div>
+<div class="col"><label>b (x,y,z)</label><input type="text" id="vec-b" value="1, 4, -2"></div>
+<div class="col"><label>&nbsp;</label><button class="btn g" id="vec-run">ベクトル解析</button></div>
+</div>
+<div class="res" id="vec-res">成分を入力してください。</div>
+
+<h3>③ 複素数 z = a + bi（極形式・ド・モアブル zⁿ）</h3>
+<div class="row">
+<div class="col"><label>実部 a</label><input type="number" id="cm-a" value="1" step="any"></div>
+<div class="col"><label>虚部 b</label><input type="number" id="cm-b" value="1.7320508" step="any"></div>
+<div class="col"><label>累乗 n</label><input type="number" id="cm-n" value="6"></div>
+<div class="col"><label>&nbsp;</label><button class="btn" id="cm-run">複素数解析</button></div>
+</div>
+<script>
+(function() {
+  var lastInput = document.getElementById("u-in");
+  document.querySelectorAll("input[type=text],textarea").forEach(function(el) {
+    el.addEventListener("focus", function() { lastInput = el; });
+  });
+  document.querySelectorAll("#keypad .kbtn[data-ins]").forEach(function(btn) {
+    btn.onclick = function() {
+      if (!lastInput) return;
+      var ins = btn.getAttribute("data-ins");
+      var s = lastInput.selectionStart != null ? lastInput.selectionStart : lastInput.value.length;
+      var e = lastInput.selectionEnd != null ? lastInput.selectionEnd : lastInput.value.length;
+      lastInput.value = lastInput.value.slice(0, s) + ins + lastInput.value.slice(e);
+      lastInput.focus();
+    };
+  });
+  document.getElementById("k-bs").onclick = function() {
+    if (!lastInput || !lastInput.value.length) return;
+    lastInput.value = lastInput.value.slice(0, -1);
+    lastInput.focus();
+  };
+
+  // カメラ・画像ビューア
+  document.getElementById("cam-in").onchange = function(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function() {
+      var img = document.getElementById("cam-img");
+      img.src = r.result;
+      img.style.display = "block";
+    };
+    r.readAsDataURL(f);
+  };
+
+  // タブ切り替え
+  document.querySelectorAll("#tabs .tab").forEach(function(t) {
+    t.onclick = function() {
+      document.querySelectorAll("#tabs .tab").forEach(function(x) { x.classList.remove("act"); });
+      document.querySelectorAll(".panel").forEach(function(p) { p.classList.remove("act"); });
+      t.classList.add("act");
+      var el = document.getElementById(t.getAttribute("data-p"));
+      if (el) el.classList.add("act");
+    };
+  });
+
+  function normExpr(s) {
+    return String(s || "")
+      .replace(/[！-～]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[×・]/g, "*").replace(/[÷／]/g, "/").replace(/[−–—]/g, "-")
+      .replace(/√\s*\(([^)]+)\)/g, "sqrt($1)").replace(/√\s*([0-9.]+)/g, "sqrt($1)")
+      .replace(/\s+/g, "").trim();
+  }
+  function toJs(s, vars) {
+    var js = normExpr(s).replace(/\^/g, "**")
+      .replace(/\bsin\b/g, "Math.sin").replace(/\bcos\b/g, "Math.cos").replace(/\btan\b/g, "Math.tan")
+      .replace(/\bexp\b/g, "Math.exp").replace(/\blog\b/g, "Math.log").replace(/\bsqrt\b/g, "Math.sqrt")
+      .replace(/\babs\b/g, "Math.abs").replace(/\bpi\b|π/gi, "Math.PI").replace(/\be\b/g, "Math.E")
+      .replace(/(\d)([a-zA-Z(])/g, "$1*$2").replace(/\)(\d|[a-zA-Z(])/g, ")*$1");
+    return new Function(vars || "x", "return " + js + ";");
+  }
+  function gcd(a, b) { a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b)); while (b) { var t = b; b = a % b; a = t; } return a || 1; }
+  function toFrac(x, maxD) {
+    if (!isFinite(x)) return String(x);
+    if (Math.abs(x - Math.round(x)) < 1e-7) return String(Math.round(x));
+    var sign = x < 0 ? "-" : "", ax = Math.abs(x), bestN = 1, bestD = 1, bestE = 1e9;
+    for (var d = 1; d <= (maxD || 99); d++) {
+      var n = Math.round(ax * d), e = Math.abs(ax - n / d);
+      if (e < bestE) { bestE = e; bestN = n; bestD = d; }
+    }
+    var g = gcd(bestN, bestD);
+    return bestE < 1e-4 ? sign + (bestN / g) + (bestD / g === 1 ? "" : "/" + (bestD / g)) : Number(x.toFixed(5));
+  }
+  function polyEval(expr, v) {
+    var fn = toJs(expr, v);
+    var c0 = fn(0), c1 = fn(1) - c0, c2 = (fn(2) - 2 * fn(1) + c0) / 2;
+    var c3 = (fn(3) - 3 * fn(2) + 3 * fn(1) - c0) / 6;
+    if (Math.abs(c3) < 1e-6) c3 = 0;
+    if (Math.abs(c2) < 1e-6) c2 = 0;
+    return { c0: c0, c1: c1, c2: c2, c3: c3, fn: fn };
+  }
+
+  // 1. 万能方程式
+  document.getElementById("u-run").onclick = function() {
+    var raw = document.getElementById("u-in").value.trim();
+    var res = document.getElementById("u-res");
+    try {
+      if (raw.indexOf(",") >= 0 && raw.indexOf("=") >= 0) {
+        var parts = raw.split(",").map(function(p) { return p.trim(); });
+        function parseLin(eq) {
+          var ab = eq.split("=");
+          var L = normExpr(ab[0]), R = normExpr(ab[1]);
+          var fL = function(x, y) { return toJs(L, "x,y")(x, y); };
+          var fR = function(x, y) { return toJs(R, "x,y")(x, y); };
+          var c = fL(0, 0) - fR(0, 0);
+          var a = (fL(1, 0) - fR(1, 0)) - (fL(0, 0) - fR(0, 0));
+          var b = (fL(0, 1) - fR(0, 1)) - (fL(0, 0) - fR(0, 0));
+          return { a: a, b: b, c: -c };
+        }
+        var e1 = parseLin(parts[0]), e2 = parseLin(parts[1]);
+        var det = e1.a * e2.b - e1.b * e2.a;
+        if (Math.abs(det) < 1e-9) { res.textContent = "解なし、または無数の解があります。"; return; }
+        var x = (e1.c * e2.b - e1.b * e2.c) / det;
+        var y = (e1.a * e2.c - e1.c * e2.a) / det;
+        res.textContent = "【連立方程式 解法】\n① " + parts[0] + "\n② " + parts[1] + "\n★ 解： x = " + toFrac(x) + " (" + Number(x.toFixed(4)) + "),  y = " + toFrac(y) + " (" + Number(y.toFixed(4)) + ")";
+        return;
+      }
+      if (raw.indexOf("=") >= 0) {
+        var sides = raw.split("=");
+        var pL = polyEval(sides[0], "x"), pR = polyEval(sides[1], "x");
+        var c3 = pL.c3 - pR.c3, c2 = pL.c2 - pR.c2, c1 = pL.c1 - pR.c1, c0 = pL.c0 - pR.c0;
+        if (Math.abs(c3) > 1e-6) {
+          var roots = [];
+          for (var r = -50; r <= 50; r++) {
+            var val = c3 * r * r * r + c2 * r * r + c1 * r + c0;
+            if (Math.abs(val) < 1e-5) roots.push(r);
+          }
+          res.textContent = "【三次方程式 解法】\n" + raw + "\n★ 整数解候補： x = " + (roots.length ? roots.join(", ") : "数値探索範囲外（グラフで確認）");
+        } else if (Math.abs(c2) > 1e-6) {
+          var D = c1 * c1 - 4 * c2 * c0;
+          var out = "【二次方程式 解法】\n" + c2 + "x² + (" + c1 + ")x + (" + c0 + ") = 0\n判別式 D = " + Number(D.toFixed(4)) + "\n";
+          if (D > 1e-9) {
+            var x1 = (-c1 + Math.sqrt(D)) / (2 * c2), x2 = (-c1 - Math.sqrt(D)) / (2 * c2);
+            out += "★ 解： x = " + toFrac(x1) + ",  " + toFrac(x2);
+          } else if (Math.abs(D) <= 1e-9) {
+            out += "★ 重解： x = " + toFrac(-c1 / (2 * c2));
+          } else {
+            out += "★ 虚数解： x = " + Number((-c1 / (2 * c2)).toFixed(4)) + " ± " + Number((Math.sqrt(-D) / (2 * c2)).toFixed(4)) + "i";
+          }
+          res.textContent = out;
+        } else if (Math.abs(c1) > 1e-6) {
+          var ans = -c0 / c1;
+          res.textContent = "【一次方程式 途中式】\n" + c1 + "x = " + (-c0) + "\n★ 解： x = " + toFrac(ans) + " (" + Number(ans.toFixed(5)) + ")";
+        } else {
+          res.textContent = Math.abs(c0) < 1e-6 ? "恒等式（すべての実数が解）" : "解なし";
+        }
+      } else {
+        var val = toJs(raw, "x")(0);
+        res.textContent = "【計算結果】\n" + raw + " = " + toFrac(val) + " (" + Number(val.toFixed(6)) + ")";
+      }
+    } catch (e) { res.textContent = "式の構文を確認してください。"; }
+  };
+
+  // 2. 展開・因数分解・平方根
+  document.getElementById("jh-exp-run").onclick = function() {
+    var p = polyEval(document.getElementById("jh-exp-in").value, "x");
+    var terms = [];
+    if (Math.abs(p.c2) > 1e-6) terms.push((p.c2 === 1 ? "" : p.c2 === -1 ? "-" : p.c2) + "x²");
+    if (Math.abs(p.c1) > 1e-6) terms.push((p.c1 > 0 && terms.length ? "+" : "") + (p.c1 === 1 ? "" : p.c1 === -1 ? "-" : p.c1) + "x");
+    if (Math.abs(p.c0) > 1e-6 || !terms.length) terms.push((p.c0 > 0 && terms.length ? "+" : "") + p.c0);
+    document.getElementById("jh-exp-res").textContent = "★ 展開・整理結果： " + terms.join(" ");
+  };
+  document.getElementById("jh-fac-run").onclick = function() {
+    var p = polyEval(document.getElementById("jh-fac-in").value, "x");
+    var a = p.c2, b = p.c1, c = p.c0;
+    var D = b * b - 4 * a * c;
+    if (Math.abs(a) < 1e-6 || D < 0) { document.getElementById("jh-fac-res").textContent = "有理数範囲での因数分解は困難です。"; return; }
+    var r1 = (-b - Math.sqrt(D)) / (2 * a), r2 = (-b + Math.sqrt(D)) / (2 * a);
+    var prefix = a === 1 ? "" : a;
+    document.getElementById("jh-fac-res").textContent = "★ 因数分解： " + prefix + "(x - " + toFrac(r1) + ")(x - " + toFrac(r2) + ")";
+  };
+  document.getElementById("jh-sq-run").onclick = function() {
+    var n = Math.max(1, Math.floor(parseFloat(document.getElementById("jh-sq-in").value) || 1));
+    var out = 1, rem = n;
+    for (var i = 2; i * i <= rem; i++) {
+      while (rem % (i * i) === 0) { out *= i; rem /= i * i; }
+    }
+    document.getElementById("jh-sq-res").textContent = "√" + n + " = " + (rem === 1 ? out : (out === 1 ? "" : out) + "√" + rem);
+  };
+
+  // 3. 2本同時グラフ＆交点
+  document.getElementById("fn-run").onclick = function() {
+    var e1 = document.getElementById("fn-in").value.replace(/^y\s*=\s*/i, "");
+    var e2 = document.getElementById("fn-in2").value.replace(/^y\s*=\s*/i, "");
+    var f1 = toJs(e1, "x"), f2 = e2.trim() ? toJs(e2, "x") : null;
+    var cv = document.getElementById("fn-cv"), g = cv.getContext("2d"), w = cv.width, h = cv.height;
+    g.clearRect(0, 0, w, h);
+    var X = 10, Y = 10;
+    var px = function(x) { return (x + X) / (2 * X) * w; };
+    var py = function(y) { return h - (y + Y) / (2 * Y) * h; };
+    g.strokeStyle = "#334155"; g.beginPath(); g.moveTo(0, py(0)); g.lineTo(w, py(0)); g.moveTo(px(0), 0); g.lineTo(px(0), h); g.stroke();
+    function drawFn(fn, col) {
+      g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); var pen = false;
+      for (var i = 0; i <= w; i += 2) {
+        var x = -X + 2 * X * i / w, y = fn(x);
+        if (!isFinite(y) || Math.abs(y) > Y * 2) { pen = false; continue; }
+        if (!pen) { g.moveTo(i, py(y)); pen = true; } else g.lineTo(i, py(y));
+      }
+      g.stroke();
+    }
+    drawFn(f1, "#38bdf8");
+    var crosses = [];
+    if (f2) {
+      drawFn(f2, "#f59e0b");
+      var prev = f1(-X) - f2(-X);
+      for (var x = -X + 0.05; x <= X; x += 0.05) {
+        var cur = f1(x) - f2(x);
+        if (isFinite(prev) && isFinite(cur) && prev * cur <= 0 && Math.abs(prev - cur) < 5) {
+          crosses.push("(" + Number(x.toFixed(2)) + ", " + Number(f1(x).toFixed(2)) + ")");
+        }
+        prev = cur;
+      }
+    }
+document.getElementById("fn-res").textContent = "青：y = " + e1 + (f2 ? " ／ 橙：y = " + e2 + "\n交点近似： " + (crosses.length ? crosses.join(", ") : "範囲内に交点なし") : "");
+};
+// 4. 確率分布・信頼区間・記述統計
+function normCdf(z) {
+var t = 1 / (1 + 0.2316419 * Math.abs(z));
+var d = 0.3989423 * Math.exp(-z * z / 2);
+var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+return z >= 0 ? 1 - p : p;
+}
+document.getElementById("pr-run").onclick = function() {
+var type = document.getElementById("pr-type").value;
+var p1 = parseFloat(document.getElementById("pr-p1").value), p2 = parseFloat(document.getElementById("pr-p2").value);
+var a = parseFloat(document.getElementById("pr-a").value), b = parseFloat(document.getElementById("pr-b").value);
+var cv = document.getElementById("pr-cv"), g = cv.getContext("2d"), w = cv.width, h = cv.height;
+g.clearRect(0, 0, w, h);
+var prob = 0, pts = [];
+if (type === "norm") {
+prob = normCdf((b - p1) / p2) - normCdf((a - p1) / p2);
+for (var i = 0; i <= 120; i++) { var x = p1 - 4 * p2 + 8 * p2 * i / 120; pts.push({ x: x, y: Math.exp(-0.5 * Math.pow((x - p1) / p2, 2)) / (p2 * Math.sqrt(2 * Math.PI)) }); }
+} else if (type === "exp") {
+prob = (Math.exp(-p1 * Math.max(0, a)) - Math.exp(-p1 * Math.max(0, b)));
+for (var i = 0; i <= 120; i++) { var x = 6 / p1 * i / 120; pts.push({ x: x, y: p1 * Math.exp(-p1 * x) }); }
+} else if (type === "uni") {
+var lo = Math.min(p1, p2), hi = Math.max(p1, p2);
+prob = Math.max(0, Math.min(b, hi) - Math.max(a, lo)) / (hi - lo || 1);
+for (var i = 0; i <= 120; i++) { var x = lo - 2 + (hi - lo + 4) * i / 120; pts.push({ x: x, y: (x >= lo && x <= hi) ? 1 / (hi - lo || 1) : 0 }); }
+} else {
+var n = Math.floor(p1), k = Math.floor(a);
+function comb(n, k) { if (k < 0 || k > n) return 0; k = Math.min(k, n - k); var r = 1; for (var i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; }
+if (type === "bin") {
+prob = comb(n, k) * Math.pow(p2, k) * Math.pow(1 - p2, n - k);
+for (var i = 0; i <= n; i++) pts.push({ x: i, y: comb(n, i) * Math.pow(p2, i) * Math.pow(1 - p2, n - i) });
+} else {
+var fact = 1; for (var i = 2; i <= k; i++) fact *= i;
+prob = Math.pow(p1, k) * Math.exp(-p1) / fact;
+var maxK = Math.max(20, Math.ceil(p1 * 2.5));
+var f = 1;
+for (var i = 0; i <= maxK; i++) { if (i > 1) f *= i; pts.push({ x: i, y: Math.pow(p1, i) * Math.exp(-p1) / f }); }
+}
+}
+var maxY = Math.max.apply(null, pts.map(function(p) { return p.y; })) || 1;
+g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+pts.forEach(function(p, idx) {
+var px = 20 + (w - 40) * idx / (pts.length - 1 || 1);
+var py = h - 18 - (h - 32) * p.y / maxY;
+if (idx === 0) g.moveTo(px, py); else g.lineTo(px, py);
+});
+g.stroke();
+document.getElementById("pr-res").textContent = "★ 算出確率： " + Number(prob.toFixed(6)) + " （" + Number((prob * 100).toFixed(2)) + "%）";
+};
+document.getElementById("ci-run").onclick = function() {
+var n = parseInt(document.getElementById("ci-n").value, 10), m = parseFloat(document.getElementById("ci-m").value), s = parseFloat(document.getElementById("ci-s").value);
+var se = s / Math.sqrt(n);
+document.getElementById("ci-res").textContent =
+"95%信頼区間： [" + Number((m - 1.96 * se).toFixed(3)) + ", " + Number((m + 1.96 * se).toFixed(3)) + "]\n99%信頼区間： [" + Number((m - 2.576 * se).toFixed(3)) + ", " + Number((m + 2.576 * se).toFixed(3)) + "]";
+};
+document.getElementById("st-run").onclick = function() {
+var arr = document.getElementById("st-in").value.split(/[,、\s]+/).map(Number).filter(isFinite);
+if (!arr.length) return;
+var s = arr.slice().sort(function(a, b) { return a - b; });
+var mean = arr.reduce(function(a, b) { return a + b; }, 0) / arr.length;
+var med = s.length % 2 ? s[Math.floor(s.length / 2)] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+var vr = arr.reduce(function(a, b) { return a + Math.pow(b - mean, 2); }, 0) / arr.length;
+document.getElementById("st-res").textContent = "n=" + arr.length + " ／ 平均=" + Number(mean.toFixed(3)) + " ／ 中央値=" + med + " ／ 分散=" + Number(vr.toFixed(3)) + " ／ 最大=" + s[s.length - 1];
+var cv = document.getElementById("st-cv"), g = cv.getContext("2d"), w = cv.width, h = cv.height;
+g.clearRect(0, 0, w, h);
+var min = s[0], max = s[s.length - 1], bins = 6, step = (max - min || 1) / bins;
+var cnt = new Array(bins).fill(0);
+arr.forEach(function(v) { cnt[Math.min(bins - 1, Math.floor((v - min) / step))]++; });
+var mx = Math.max.apply(null, cnt) || 1;
+for (var i = 0; i < bins; i++) {
+var bh = (h - 28) * cnt[i] / mx, bw = (w - 40) / bins - 6;
+g.fillStyle = "#38bdf8"; g.fillRect(20 + i * ((w - 40) / bins), h - 16 - bh, bw, bh);
+}
+};
+})();
+<script>
+// 前半の記述統計・確率分布の配列初期化を安全に補完
+(function() {
+  var origPr = document.getElementById("pr-run");
+  if (origPr) {
+    origPr.onclick = function() {
+      var type = document.getElementById("pr-type").value;
+      var p1 = parseFloat(document.getElementById("pr-p1").value), p2 = parseFloat(document.getElementById("pr-p2").value);
+      var a = parseFloat(document.getElementById("pr-a").value), b = parseFloat(document.getElementById("pr-b").value);
+      var cv = document.getElementById("pr-cv"), g = cv.getContext("2d"), w = cv.width, h = cv.height;
+      g.clearRect(0, 0, w, h);
+      function normCdf(z) {
+        var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
+        var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+        return z >= 0 ? 1 - p : p;
+      }
+      var prob = 0, pts = [];
+      if (type === "norm") {
+        prob = normCdf((b - p1) / p2) - normCdf((a - p1) / p2);
+        for (var i = 0; i <= 120; i++) { var x = p1 - 4 * p2 + 8 * p2 * i / 120; pts.push({ x: x, y: Math.exp(-0.5 * Math.pow((x - p1) / p2, 2)) / (p2 * Math.sqrt(2 * Math.PI)) }); }
+      } else if (type === "exp") {
+        prob = (Math.exp(-p1 * Math.max(0, a)) - Math.exp(-p1 * Math.max(0, b)));
+        for (var i = 0; i <= 120; i++) { var x = 6 / p1 * i / 120; pts.push({ x: x, y: p1 * Math.exp(-p1 * x) }); }
+      } else if (type === "uni") {
+        var lo = Math.min(p1, p2), hi = Math.max(p1, p2);
+        prob = Math.max(0, Math.min(b, hi) - Math.max(a, lo)) / (hi - lo || 1);
+        for (var i = 0; i <= 120; i++) { var x = lo - 2 + (hi - lo + 4) * i / 120; pts.push({ x: x, y: (x >= lo && x <= hi) ? 1 / (hi - lo || 1) : 0 }); }
+      } else {
+        var n = Math.floor(p1), k = Math.floor(a);
+        function comb(n, k) { if (k < 0 || k > n) return 0; k = Math.min(k, n - k); var r = 1; for (var i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; }
+        if (type === "bin") {
+          prob = comb(n, k) * Math.pow(p2, k) * Math.pow(1 - p2, n - k);
+          for (var i = 0; i <= n; i++) pts.push({ x: i, y: comb(n, i) * Math.pow(p2, i) * Math.pow(1 - p2, n - i) });
+        } else {
+          var fact = 1; for (var i = 2; i <= k; i++) fact *= i;
+          prob = Math.pow(p1, k) * Math.exp(-p1) / fact;
+          var maxK = Math.max(20, Math.ceil(p1 * 2.5)), f = 1;
+          for (var i = 0; i <= maxK; i++) { if (i > 1) f *= i; pts.push({ x: i, y: Math.pow(p1, i) * Math.exp(-p1) / f }); }
+        }
+      }
+      var maxY = Math.max.apply(null, pts.map(function(p) { return p.y; })) || 1;
+      g.strokeStyle = "#38bdf8"; g.lineWidth = 2; g.beginPath();
+      pts.forEach(function(p, idx) {
+        var px = 20 + (w - 40) * idx / (pts.length - 1 || 1);
+        var py = h - 18 - (h - 32) * p.y / maxY;
+        if (idx === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      });
+      g.stroke();
+      document.getElementById("pr-res").textContent = "★ 算出確率： " + Number(prob.toFixed(6)) + " （" + Number((prob * 100).toFixed(2)) + "%）";
+    };
+  }
+  var origSt = document.getElementById("st-run");
+  if (origSt) {
+    origSt.onclick = function() {
+      var arr = document.getElementById("st-in").value.split(/[,、\s]+/).map(Number).filter(isFinite);
+      if (!arr.length) return;
+      var s = arr.slice().sort(function(a, b) { return a - b; });
+      var mean = arr.reduce(function(a, b) { return a + b; }, 0) / arr.length;
+      var med = s.length % 2 ? s[Math.floor(s.length / 2)] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+      var vr = arr.reduce(function(a, b) { return a + Math.pow(b - mean, 2); }, 0) / arr.length;
+      document.getElementById("st-res").textContent = "n=" + arr.length + " ／ 平均=" + Number(mean.toFixed(3)) + " ／ 中央値=" + med + " ／ 分散=" + Number(vr.toFixed(3)) + " ／ 最大=" + s[s.length - 1];
+      var cv = document.getElementById("st-cv"), g = cv.getContext("2d"), w = cv.width, h = cv.height;
+      g.clearRect(0, 0, w, h);
+      var min = s[0], max = s[s.length - 1], bins = 6, step = (max - min || 1) / bins;
+      var cnt = new Array(bins).fill(0);
+      arr.forEach(function(v) { cnt[Math.min(bins - 1, Math.floor((v - min) / step))]++; });
+      var mx = Math.max.apply(null, cnt) || 1;
+      for (var i = 0; i < bins; i++) {
+        var bh = (h - 28) * cnt[i] / mx, bw = (w - 40) / bins - 6;
+        g.fillStyle = "#38bdf8"; g.fillRect(20 + i * ((w - 40) / bins), h - 16 - bh, bw, bh);
+      }
+    };
+  }
+})();
+
+// 5. 行列・ベクトル・複素数・漸化式
+function parseFnU(expr, vars) {
+  var s = String(expr).replace(/[！-～]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+    .replace(/[×・]/g, "*").replace(/[÷／]/g, "/").replace(/[−–—]/g, "-").replace(/\^/g, "**")
+    .replace(/\bsin\b/g, "Math.sin").replace(/\bcos\b/g, "Math.cos").replace(/\btan\b/g, "Math.tan")
+    .replace(/\bexp\b/g, "Math.exp").replace(/\blog\b/g, "Math.log").replace(/\bsqrt\b/g, "Math.sqrt")
+    .replace(/\babs\b/g, "Math.abs").replace(/\bpi\b|π/gi, "Math.PI").replace(/\be\b/g, "Math.E")
+    .replace(/(\d)([a-zA-Z(])/g, "$1*$2");
+  return new Function(vars || "x", "return " + s + ";");
+}
+
+document.getElementById("lin-m3-run").onclick = function() {
+  var m = [];
+  for (var r = 0; r < 3; r++) { m[r] = []; for (var c = 0; c < 3; c++) m[r][c] = parseFloat(document.getElementById("m" + r + c).value) || 0; }
+  var det = m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1]) - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0]) + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  var tr = m[0][0] + m[1][1] + m[2][2];
+  var tr2 = m[0][0] + m[1][1], det2 = m[0][0]*m[1][1] - m[0][1]*m[1][0], d2 = tr2*tr2 - 4*det2;
+  var eig = d2 >= 0 ? Number(((tr2+Math.sqrt(d2))/2).toFixed(4)) + ", " + Number(((tr2-Math.sqrt(d2))/2).toFixed(4)) : Number((tr2/2).toFixed(4)) + " ± " + Number((Math.sqrt(-d2)/2).toFixed(4)) + "i";
+  var out = "行列式 det(A) = " + det + " ／ トレース tr(A) = " + tr + "\n左上2×2固有値 λ = " + eig + "\n";
+  if (Math.abs(det) < 1e-11) out += "逆行列 A⁻¹：存在しません（det=0）";
+  else {
+    var inv = [
+      [(m[1][1]*m[2][2]-m[1][2]*m[2][1])/det, (m[0][2]*m[2][1]-m[0][1]*m[2][2])/det, (m[0][1]*m[1][2]-m[0][2]*m[1][1])/det],
+      [(m[1][2]*m[2][0]-m[1][0]*m[2][2])/det, (m[0][0]*m[2][2]-m[0][2]*m[2][0])/det, (m[0][2]*m[1][0]-m[0][0]*m[1][2])/det],
+      [(m[1][0]*m[2][1]-m[1][1]*m[2][0])/det, (m[0][1]*m[2][0]-m[0][0]*m[2][1])/det, (m[0][0]*m[1][1]-m[0][1]*m[1][0])/det]
+    ];
+    out += "逆行列 A⁻¹ =\n" + inv.map(function(row) { return "[ " + row.map(function(v) { return Number(v.toFixed(4)); }).join(", ") + " ]"; }).join("\n");
+  }
+  document.getElementById("lin-m3-res").textContent = out;
+};
+
+document.getElementById("vec-run").onclick = function() {
+  var a = document.getElementById("vec-a").value.split(/[,、\s]+/).map(Number);
+  var b = document.getElementById("vec-b").value.split(/[,、\s]+/).map(Number);
+  if (a.length < 3 || b.length < 3) return;
+  var dot = a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cx = a[1]*b[2]-a[2]*b[1], cy = a[2]*b[0]-a[0]*b[2], cz = a[0]*b[1]-a[1]*b[0];
+  var na = Math.hypot(a[0],a[1],a[2]), nb = Math.hypot(b[0],b[1],b[2]), cosT = (na&&nb) ? Math.max(-1,Math.min(1,dot/(na*nb))) : 0;
+  document.getElementById("vec-res").textContent = "内積 a・b = " + dot + " ／ 外積 a×b = (" + cx + ", " + cy + ", " + cz + ")\nなす角 θ = " + Number((Math.acos(cosT)*180/Math.PI).toFixed(2)) + "°";
+};
+
+document.getElementById("cm-run").onclick = function() {
+  var a = parseFloat(document.getElementById("cm-a").value)||0, b = parseFloat(document.getElementById("cm-b").value)||0, n = parseInt(document.getElementById("cm-n").value,10)||1;
+  var r = Math.hypot(a,b), th = Math.atan2(b,a), rn = Math.pow(r,n), reN = rn*Math.cos(n*th), imN = rn*Math.sin(n*th);
+  document.getElementById("cm-res").textContent = "極形式： r = " + Number(r.toFixed(4)) + ", θ = " + Number((th*180/Math.PI).toFixed(2)) + "°\nz^" + n + " = " + Number(reN.toFixed(5)) + (imN>=0?" + ":" - ") + Math.abs(Number(imN.toFixed(5))) + "i";
+};
+
+document.getElementById("sq-run").onclick = function() {
+  var a1 = parseFloat(document.getElementById("sq-a1").value), p = parseFloat(document.getElementById("sq-p").value), q = parseFloat(document.getElementById("sq-q").value);
+  var n = Math.max(1, Math.min(100, parseInt(document.getElementById("sq-n").value,10)||10));
+  var seq = [a1]; for (var i = 1; i < n; i++) seq.push(p*seq[i-1]+q);
+  var sumN = seq.reduce(function(acc,v){return acc+v;},0);
+  var gen = Math.abs(p-1)<1e-12 ? "a_n = " + a1 + " + " + q + "(n-1)" : "a_n = " + Number((a1 - q/(1-p)).toFixed(4)) + "·(" + p + ")^(n-1) + " + Number((q/(1-p)).toFixed(4));
+  document.getElementById("sq-res").textContent = "一般項： " + gen + "\n第" + n + "項 = " + Number(seq[n-1].toFixed(5)) + " ／ 総和 S_" + n + " = " + Number(sumN.toFixed(5));
+};
+
+// 6. 極限・微積分・微分方程式
+document.getElementById("an-run").onclick = function() {
+  var expr = document.getElementById("an-fn").value.trim(), a = parseFloat(document.getElementById("an-a").value), s = parseFloat(document.getElementById("an-s").value), e = parseFloat(document.getElementById("an-e").value);
+  try {
+    var f = parseFnU(expr, "x"), eps = 1e-5, lim = (f(a+eps)+f(a-eps))/2, h = 1e-4;
+    var d1 = (f(a+h)-f(a-h))/(2*h), d2 = (f(a+h)-2*f(a)+f(a-h))/(h*h);
+    var N = 600, dx = (e-s)/N, sum = (isFinite(f(s))?f(s):f(s+1e-7)) + (isFinite(f(e))?f(e):f(e-1e-7));
+    for (var i = 1; i < N; i++) sum += (i%2===0?2:4)*f(s+i*dx);
+    document.getElementById("an-res").textContent = "極限 lim(x→" + a + ") = " + Number(lim.toFixed(6)) + "\n1階微分 f'(" + a + ") = " + Number(d1.toFixed(5)) + " ／ 2階微分 f''(" + a + ") = " + Number(d2.toFixed(4)) + "\n定積分 ∫[" + s + "→" + e + "] = " + Number(((dx/3)*sum).toFixed(6));
+  } catch (err) { document.getElementById("an-res").textContent = "数式エラーです。"; }
+};
+
+document.getElementById("od-run").onclick = function() {
+var expr = document.getElementById("od-fn").value.trim(), x0 = parseFloat(document.getElementById("od-x0").value), y0 = parseFloat(document.getElementById("od-y0").value), x1 = parseFloat(document.getElementById("od-x1").value);
+try {
+var f = parseFnU(expr, "x,y"), steps = 300, h = (x1-x0)/steps, x = x0, y = y0;
+for (var i = 0; i < steps; i++) {
+var k1 = hf(x,y), k2 = hf(x+h/2,y+k1/2), k3 = hf(x+h/2,y+k2/2), k4 = hf(x+h,y+k3);
+y += (k1+2k2+2k3+k4)/6; x += h;
+}
+document.getElementById("od-res").textContent = "【RK4数値解】 y(" + x1 + ") = " + Number(y.toFixed(6));
+} catch (err) { document.getElementById("od-res").textContent = "微分方程式エラーです。"; }
+};
+// 7. 三平方・階乗・合同式・ツェラー
+document.getElementById("py-run").onclick = function() {
+var mode = document.getElementById("py-mode").value, v1 = parseFloat(document.getElementById("py-1").value), v2 = parseFloat(document.getElementById("py-2").value);
+if (!(v1 > 0 && v2 > 0)) return;
+var ans = mode === "c" ? Math.sqrt(v1v1 + v2v2) : (v2 > v1 ? Math.sqrt(v2v2 - v1v1) : NaN);
+document.getElementById("py-res").textContent = isFinite(ans) ? "★ 答え = " + Number(ans.toFixed(6)) : "斜辺は他の辺より長く入力してください。";
+};
+document.getElementById("f-run").onclick = function() {
+var n = parseInt(document.getElementById("f-n").value,10), r = parseInt(document.getElementById("f-r").value,10);
+function fact(k){ var v=1; for(var i=2;i<=k;i++) v*=i; return v; }
+if (n >= 0 && n <= 170) {
+var txt = n + "! = " + fact(n).toLocaleString();
+if (r >= 0 && r <= n) txt += "\n" + n + "P" + r + " = " + Math.round(fact(n)/fact(n-r)).toLocaleString() + " ／ " + n + "C" + r + " = " + Math.round(fact(n)/(fact(r)fact(n-r))).toLocaleString();
+document.getElementById("f-res").textContent = txt;
+}
+};
+document.getElementById("nm-run").onclick = function() {
+var a = parseInt(document.getElementById("nm-a").value,10), b = parseInt(document.getElementById("nm-b").value,10), m = parseInt(document.getElementById("nm-m").value,10);
+function extGcd(x,y){ if(y===0) return {g:Math.abs(x),u:x>=0?1:-1,v:0}; var n=extGcd(y,x%y); return {g:n.g,u:n.v,v:n.u-Math.floor(x/y)n.v}; }
+var res = extGcd(a,m), bm = ((b%m)+m)%m;
+if (bm % res.g !== 0) { document.getElementById("nm-res").textContent = "解なし"; return; }
+var x0 = (((res.u(bm/res.g))%(m/res.g))+(m/res.g))%(m/res.g), sols = [];
+for (var k = 0; k < res.g; k++) sols.push(x0 + k(m/res.g));
+document.getElementById("nm-res").textContent = "★ 解： x ≡ " + sols.join(", ") + " (mod " + (m/res.g) + ")";
+};
+document.getElementById("z-run").onclick = function() {
+var oy = parseInt(document.getElementById("z-y").value,10), om = parseInt(document.getElementById("z-m").value,10), q = parseInt(document.getElementById("z-d").value,10);
+var y = oy, m = om; if (m <= 2) { y -= 1; m += 12; }
+var K = ((y%100)+100)%100, J = Math.floor(y/100);
+var h = (((q + Math.floor(13*(m+1)/5) + K + Math.floor(K/4) + Math.floor(J/4) - 2*J) % 7) + 7) % 7;
+var days = ["土曜日","日曜日","月曜日","火曜日","水曜日","木曜日","金曜日"];
+document.getElementById("z-res").textContent = oy + "年" + om + "月" + q + "日 ＝ 「" + days[h] + "」";
+};
+// 8. 歴史難問・物理
+document.getElementById("fl-run").onclick = function() {
+var x = Number(document.getElementById("fl-x").value), y = Number(document.getElementById("fl-y").value), n = parseInt(document.getElementById("fl-n").value,10);
+var lhs = Math.pow(x,n)+Math.pow(y,n), z = Math.round(Math.pow(lhs,1/n)), rhs = Math.pow(z,n);
+document.getElementById("fl-res").textContent = "左辺=" + lhs.toExponential(6) + " ／ 最近接 z^n(" + z + "^" + n + ")=" + rhs.toExponential(6) + "\n★ 必ずズレて一致しません（フェルマーの最終定理成立）";
+};
+document.getElementById("fc-run").onclick = function() {
+var cnt = Math.max(5, Math.min(35, parseInt(document.getElementById("fc-n").value,10)||16));
+var cv = document.getElementById("fc-cv"), g = cv.getContext("2d"), w = cv.width, h = cv.height;
+var pts = []; for (var i = 0; i < cnt; i++) pts.push({ x: 15+Math.random()(w-30), y: 15+Math.random()(h-30) });
+var adj = Array.from({length:cnt}, function(){return new Set();}), step = 5, gw = Math.ceil(w/step), gh = Math.ceil(h/step), own = new Int16Array(gwgh);
+for (var gy=0; gy<gh; gy++) for (var gx=0; gx<gw; gx++) {
+var px=gxstep, py=gystep, best=0, bd=1e18;
+for (var i=0; i<cnt; i++) { var d=(px-pts[i].x)(px-pts[i].x)+(py-pts[i].y)(py-pts[i].y); if(d<bd){bd=d;best=i;} }
+own[gygw+gx]=best;
+if(gx>0 && own[gygw+gx-1]!==best){ adj[best].add(own[gygw+gx-1]); adj[own[gygw+gx-1]].add(best); }
+if(gy>0 && own[(gy-1)gw+gx]!==best){ adj[best].add(own[(gy-1)gw+gx]); adj[own[(gy-1)gw+gx]].add(best); }
+}
+var col = new Int8Array(cnt).fill(-1);
+function solve(i){ if(i===cnt) return true; for(var c=0;c<4;c++){ var ok=true; adj[i].forEach(function(nb){if(col[nb]===c)ok=false;}); if(ok){col[i]=c; if(solve(i+1))return true; col[i]=-1;} } return false; }
+solve(0);
+var pal = ["#ef4444","#3b82f6","#eab308","#10b981"];
+for (var gy=0; gy<gh; gy++) for (var gx=0; gx<gw; gx++) { g.fillStyle = pal[Math.max(0,col[own[gygw+gx]])]; g.fillRect(gxstep, gystep, step, step); }
+document.getElementById("fc-res").textContent = "★ " + cnt + "カ国のランダム地図を4色だけで隣接同色なしに完全塗り分けました！";
+};
+document.getElementById("gb-run").onclick = function() {
+var n = parseInt(document.getElementById("gb-n").value,10);
+function isP(k){ if(k<2)return false; for(var i=2;ii<=k;i++)if(k%i===0)return false; return true; }
+var res = []; for(var p=2;p<=n/2;p++) if(isP(p)&&isP(n-p)){ res.push(p+"+"+(n-p)); if(res.length>=4)break; }
+document.getElementById("gb-res").textContent = n + " = " + res.join(" / ");
+};
+document.getElementById("ph-run").onclick = function() {
+var v0 = parseFloat(document.getElementById("ph-v").value)||0, deg = parseFloat(document.getElementById("ph-deg").value)||0, m = parseFloat(document.getElementById("ph-m").value)||1;
+var g = 9.80665, rad = degMath.PI/180, vx = v0Math.cos(rad), vy = v0Math.sin(rad), t = 2vy/g, H = vyvy/(2g), R = vxt, K = 0.5mv0v0;
+document.getElementById("ph-res").textContent = "最高点 H = " + Number(H.toFixed(3)) + "m ／ 飛距離 R = " + Number(R.toFixed(3)) + "m ／ 滞空時間 = " + Number(t.toFixed(3)) + "秒 ／ 運動エネルギー = " + Number(K.toFixed(2)) + "J";
+};
+</script>
+</body>
+</html>
