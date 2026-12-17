@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>歩きスマホ・デュアルワールド</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    #gameContainer {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      max-height: 850px;
+      background: #87CEEB;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #controls {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 10px;
+      z-index: 10;
+    }
+    .ctrl-btn {
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ctrl-btn:active { background: rgba(255, 255, 255, 0.3); }
+    .ctrl-jump { background: rgba(231, 76, 60, 0.75); border-color: #fff; }
+  </style>
+</head>
+<body>
+
+<div id="gameContainer">
+  <canvas id="gameCanvas"></canvas>
+  <div id="controls">
+    <button class="ctrl-btn" id="btnLeft">◀ 左へ</button>
+    <button class="ctrl-btn" id="btnDuck">▼ しゃがむ</button>
+    <button class="ctrl-btn" id="btnRight">右へ ▶</button>
+    <button class="ctrl-btn ctrl-jump" id="btnJump">🎮 JUMP</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const W = 450;
+const H = 800;
+canvas.width = W;
+canvas.height = H;
+
+let gameState = 'TITLE';
+let gameOverReason = '';
+let distance = 0;
+const GOAL_DISTANCE = 1000;
+let frameCount = 0;
+
+const realPlayer = {
+  lane: 0,
+  targetX: 0,
+  currentX: 0,
+  isDucking: false,
+  duckTimer: 0
+};
+
+let realObstacles = [];
+
+const phone = {
+  w: 240,
+  h: 150,
+  baseX: (W - 240) / 2,
+  baseY: H - 270
+};
+
+const miniPlayer = {
+  x: 40,
+  y: 0,
+  w: 18,
+  h: 22,
+  vy: 0,
+  gravity: 0.65,
+  jumpPower: -10.5,
+  isGrounded: true
+};
+
+let miniObstacles = [];
+
+function resetGame() {
+  gameState = 'PLAYING';
+  gameOverReason = '';
+  distance = 0;
+  frameCount = 0;
+
+  realPlayer.lane = 0;
+  realPlayer.targetX = 0;
+  realPlayer.currentX = 0;
+  realPlayer.isDucking = false;
+  realPlayer.duckTimer = 0;
+
+  realObstacles = [];
+  miniObstacles = [];
+
+  miniPlayer.y = 0;
+  miniPlayer.vy = 0;
+  miniPlayer.isGrounded = true;
+}
+
+function moveLeft() {
+  if (gameState !== 'PLAYING') return;
+  if (realPlayer.lane > -1) {
+    realPlayer.lane--;
+    realPlayer.targetX = realPlayer.lane * 110;
+  }
+}
+
+function moveRight() {
+  if (gameState !== 'PLAYING') return;
+  if (realPlayer.lane < 1) {
+    realPlayer.lane++;
+    realPlayer.targetX = realPlayer.lane * 110;
+  }
+}
+
+function duck() {
+  if (gameState !== 'PLAYING') return;
+  realPlayer.isDucking = true;
+  realPlayer.duckTimer = 45;
+}
+
+function miniJump() {
+  if (gameState === 'TITLE' || gameState === 'GAMEOVER' || gameState === 'CLEAR') {
+    resetGame();
+    return;
+  }
+  if (miniPlayer.isGrounded) {
+    miniPlayer.vy = miniPlayer.jumpPower;
+    miniPlayer.isGrounded = false;
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveLeft();
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') moveRight();
+  if (e.code === 'ArrowDown' || e.code === 'KeyS') duck();
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+    e.preventDefault();
+    miniJump();
+  }
+});
+
+document.getElementById('btnLeft').addEventListener('click', moveLeft);
+document.getElementById('btnRight').addEventListener('click', moveRight);
+document.getElementById('btnDuck').addEventListener('click', duck);
+document.getElementById('btnJump').addEventListener('click', miniJump);
+
+let touchStartX = 0;
+let touchStartY = 0;
+canvas.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+canvas.addEventListener('touchend', (e) => {
+  if (gameState !== 'PLAYING') {
+    resetGame();
+    return;
+  }
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 30 || Math.abs(dy) > 30) {
+    if (Math.abs(dx) > Math.abs(dy)) {
+      if (dx > 0) moveRight(); else moveLeft();
+    } else {
+      if (dy > 0) duck(); else miniJump();
+    }
+  } else {
+    miniJump();
+  }
+});
+
+canvas.addEventListener('click', (e) => {
+  if (gameState !== 'PLAYING') resetGame();
+});
+
+function update() {
+  if (gameState !== 'PLAYING') return;
+
+  frameCount++;
+  distance += 0.35;
+
+  if (distance >= GOAL_DISTANCE) {
+    gameState = 'CLEAR';
+    return;
+  }
+
+  realPlayer.currentX += (realPlayer.targetX - realPlayer.currentX) * 0.2;
+  if (realPlayer.duckTimer > 0) {
+    realPlayer.duckTimer--;
+    if (realPlayer.duckTimer <= 0) realPlayer.isDucking = false;
+  }
+
+  if (frameCount % 95 === 0) {
+    const r = Math.random();
+    const lane = Math.floor(Math.random() * 3) - 1;
+    if (r < 0.45) {
+      realObstacles.push({ type: 'manhole', lane: lane, z: 0.05 });
+    } else if (r < 0.75) {
+      realObstacles.push({ type: 'pole', lane: lane, z: 0.05 });
+    } else {
+      realObstacles.push({ type: 'branch', lane: 0, z: 0.05 });
+    }
+  }
+
+  for (let i = realObstacles.length - 1; i >= 0; i--) {
+    let obs = realObstacles[i];
+    obs.z += 0.011 + (distance / GOAL_DISTANCE) * 0.005;
+
+    if (obs.z >= 0.88 && obs.z <= 0.98) {
+      if (obs.type === 'branch') {
+        if (!realPlayer.isDucking) {
+          triggerGameOver('現実世界：木の枝に顔面激突！');
+          return;
+        }
+      } else {
+        if (obs.lane === realPlayer.lane) {
+          const name = obs.type === 'manhole' ? '開いたマンホールに転落！' : '電柱に正面衝突！';
+          triggerGameOver('現実世界：' + name);
+          return;
+        }
+      }
+    }
+
+    if (obs.z > 1.15) {
+      realObstacles.splice(i, 1);
+    }
+  }
+
+  const groundY = phone.h - 28;
+  miniPlayer.vy += miniPlayer.gravity;
+  miniPlayer.y += miniPlayer.vy;
+
+  if (miniPlayer.y >= groundY - miniPlayer.h) {
+    miniPlayer.y = groundY - miniPlayer.h;
+    miniPlayer.vy = 0;
+    miniPlayer.isGrounded = true;
+  }
+
+  if (frameCount % 75 === 0) {
+    const type = Math.random() < 0.6 ? 'spike' : 'pit';
+    miniObstacles.push({
+      type: type,
+      x: phone.w + 10,
+      w: type === 'spike' ? 16 : 34,
+      h: type === 'spike' ? 18 : 28
+    });
+  }
+
+  const miniSpeed = 3.2 + (distance / GOAL_DISTANCE) * 1.5;
+  for (let i = miniObstacles.length - 1; i >= 0; i--) {
+    let mObs = miniObstacles[i];
+    mObs.x -= miniSpeed;
+
+    const pLeft = miniPlayer.x + 3;
+    const pRight = miniPlayer.x + miniPlayer.w - 3;
+    const pBottom = miniPlayer.y + miniPlayer.h;
+
+    if (mObs.type === 'spike') {
+      if (pRight > mObs.x + 3 && pLeft < mObs.x + mObs.w - 3 && pBottom > groundY - mObs.h + 4) {
+        triggerGameOver('スマホの中：トゲに刺さってミス！');
+        return;
+      }
+    } else if (mObs.type === 'pit') {
+      if (pLeft > mObs.x && pRight < mObs.x + mObs.w && pBottom >= groundY - 2) {
+        triggerGameOver('スマホの中：穴に落ちてミス！');
+        return;
+      }
+    }
+
+    if (mObs.x + mObs.w < -20) {
+      miniObstacles.splice(i, 1);
+    }
+  }
+}
+
+function triggerGameOver(reason) {
+  gameState = 'GAMEOVER';
+  gameOverReason = reason;
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  const duckOffsetY = realPlayer.isDucking ? 75 : 0;
+  const horizonY = 250 + duckOffsetY;
+
+  ctx.fillStyle = '#7ec0ee';
+  ctx.fillRect(0, 0, W, horizonY);
+
+  ctx.fillStyle = '#5d9ec9';
+  ctx.fillRect(30, horizonY - 60, 50, 60);
+  ctx.fillRect(95, horizonY - 90, 65, 90);
+  ctx.fillRect(290, horizonY - 75, 60, 75);
+  ctx.fillRect(365, horizonY - 50, 55, 50);
+
+  const vanishX = W / 2 - realPlayer.currentX * 0.4;
+  const roadBottomCenter = W / 2 - realPlayer.currentX * 1.1;
+
+  ctx.fillStyle = '#6ab04c';
+  ctx.fillRect(0, horizonY, W, H - horizonY);
+
+  ctx.fillStyle = '#7f8c8d';
+  ctx.beginPath();
+  ctx.moveTo(vanishX - 40, horizonY);
+  ctx.lineTo(vanishX + 40, horizonY);
+  ctx.lineTo(roadBottomCenter + 260, H);
+  ctx.lineTo(roadBottomCenter - 260, H);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+  ctx.lineWidth = 2;
+  [-0.33, 0.33].forEach(ratio => {
+    ctx.beginPath();
+    ctx.moveTo(vanishX + 40 * ratio, horizonY);
+    ctx.lineTo(roadBottomCenter + 260 * ratio, H);
+    ctx.stroke();
+  });
+
+  realObstacles.sort((a, b) => a.z - b.z);
+  realObstacles.forEach(obs => {
+    const scale = obs.z;
+    const y = horizonY + (H - horizonY) * (scale * scale);
+    const roadHalfW = 40 + (260 - 40) * (scale * scale);
+    const centerX = vanishX + (roadBottomCenter - vanishX) * (scale * scale);
+    const x = centerX + obs.lane * (roadHalfW * 0.62);
+
+    if (obs.type === 'manhole') {
+      const rx = 38 * scale;
+      const ry = 16 * scale;
+      ctx.fillStyle = '#1e272e';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#95a5a6';
+      ctx.lineWidth = 3 * scale;
+      ctx.stroke();
+    } else if (obs.type === 'pole') {
+      const pw = 28 * scale;
+      const ph = 260 * scale;
+      ctx.fillStyle = '#576574';
+      ctx.fillRect(x - pw / 2, y - ph, pw, ph);
+      ctx.fillStyle = '#f1c40f';
+      ctx.fillRect(x - pw / 2, y - ph * 0.35, pw, ph * 0.15);
+    } else if (obs.type === 'branch') {
+      const bw = roadHalfW * 2.2;
+      const bh = 35 * scale;
+      const branchY = y - 150 * scale;
+      ctx.fillStyle = '#6F4E37';
+      ctx.fillRect(centerX - bw / 2, branchY, bw, bh);
+const centerX = vanishX + (roadBottomCenter - vanishX) * (scale * scale);
+const x = centerX + obs.lane * (roadHalfW * 0.62);
+if (obs.type === 'manhole') {
+// マンホールの穴
+const rx = 38 * scale;
+const ry = 16 * scale;
+ctx.fillStyle = '#1e272e';
+ctx.beginPath();
+ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#95a5a6';
+ctx.lineWidth = 3 * scale;
+ctx.stroke();
+} else if (obs.type === 'pole') {
+// 電柱
+const pw = 28 * scale;
+const ph = 260 * scale;
+ctx.fillStyle = '#576574';
+ctx.fillRect(x - pw / 2, y - ph, pw, ph);
+// 警告の黄色と黒のしましま
+ctx.fillStyle = '#f1c40f';
+ctx.fillRect(x - pw / 2, y - ph * 0.35, pw, ph * 0.15);
+} else if (obs.type === 'branch') {
+// 木の枝（上から垂れ下がる）
+const bw = roadHalfW * 2.2;
+const bh = 35 * scale;
+const branchY = y - 150 * scale;
+ctx.fillStyle = '#6F4E37';
+ctx.fillRect(centerX - bw / 2, branchY, bw, bh);
+// 葉っぱ
+ctx.fillStyle = '#2ecc71';
+for (let k = -2; k <= 2; k++) {
+ctx.beginPath();
+ctx.arc(centerX + k * (bw * 0.2), branchY + bh * 0.5, 28 * scale, 0, Math.PI * 2);
+ctx.fill();
+}
+}
+});
+// 4. 手に持ったスマートフォン本体（一人称視点）
+const bobY = Math.sin(frameCount * 0.25) * 4; // 歩行の揺れ
+const px = phone.baseX + Math.sin(frameCount * 0.12) * 3;
+const py = phone.baseY + bobY + (realPlayer.isDucking ? 25 : 0);
+// 手（指）のシルエット
+ctx.fillStyle = '#f5cba7';
+ctx.beginPath();
+ctx.roundRect(px - 14, py + 30, phone.w + 28, phone.h + 40, 20);
+ctx.fill();
+// スマホのベゼル（黒い外枠）
+ctx.fillStyle = '#1e272e';
+ctx.beginPath();
+ctx.roundRect(px - 10, py - 14, phone.w + 20, phone.h + 28, 16);
+ctx.fill();
+// 5. スマホ画面の中（2D横スクロールゲーム世界）
+ctx.save();
+ctx.beginPath();
+ctx.rect(px, py, phone.w, phone.h);
+ctx.clip();
+// 2Dゲームの空
+ctx.fillStyle = '#5c94fc';
+ctx.fillRect(px, py, phone.w, phone.h);
+// 2Dゲームの雲
+ctx.fillStyle = '#fff';
+const cloudX = px + ((phone.w - (frameCount * 0.8) % (phone.w + 60)));
+ctx.fillRect(cloudX, py + 20, 30, 10);
+ctx.fillRect(cloudX + 6, py + 14, 18, 8);
+// 2Dゲームの地面（レンガ風）
+const groundY = py + phone.h - 28;
+ctx.fillStyle = '#c84c0c';
+ctx.fillRect(px, groundY, phone.w, 28);
+ctx.fillStyle = '#00a800';
+ctx.fillRect(px, groundY, phone.w, 5);
+// 2Dゲームの障害物
+miniObstacles.forEach(mObs => {
+const ox = px + mObs.x;
+if (mObs.type === 'spike') {
+// トゲ
+ctx.fillStyle = '#ff3838';
+ctx.beginPath();
+ctx.moveTo(ox, groundY);
+ctx.lineTo(ox + mObs.w / 2, groundY - mObs.h);
+ctx.lineTo(ox + mObs.w, groundY);
+ctx.closePath();
+ctx.fill();
+} else if (mObs.type === 'pit') {
+// 落とし穴（地面をくり抜く）
+ctx.fillStyle = '#5c94fc';
+ctx.fillRect(ox, groundY, mObs.w, 28);
+}
+});
+// 2Dゲームのプレイヤー（マリオ風ドットキャラ）
+const mpx = px + miniPlayer.x;
+const mpy = py + miniPlayer.y;
+ctx.fillStyle = '#e74c3c'; // 赤い服・帽子
+ctx.fillRect(mpx, mpy, miniPlayer.w, miniPlayer.h);
+ctx.fillStyle = '#f5cba7'; // 顔
+ctx.fillRect(mpx + 6, mpy + 4, 10, 8);
+ctx.fillStyle = '#2980b9'; // オーバーオール
+ctx.fillRect(mpx + 2, mpy + 12, 14, 8);
+// ゴール旗（残り距離が近づいたらスマホ内に表示）
+if (GOAL_DISTANCE - distance < 80) {
+const goalX = px + 60 + (GOAL_DISTANCE - distance) * 2.5;
+ctx.fillStyle = '#fff';
+ctx.fillRect(goalX, groundY - 80, 4, 80);
+ctx.fillStyle = '#f1c40f';
+ctx.beginPath();
+ctx.moveTo(goalX + 4, groundY - 80);
+ctx.lineTo(goalX + 28, groundY - 70);
+ctx.lineTo(goalX + 4, groundY - 60);
+ctx.fill();
+}
+ctx.restore();
+// 6. 上部UI（進行度バー）
+ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+ctx.fillRect(15, 15, W - 30, 44);
+ctx.fillStyle = '#fff';
+ctx.font = 'bold 15px sans-serif';
+ctx.fillText(駅まで残り: ${Math.max(0, Math.ceil(GOAL_DISTANCE - distance))}m, 28, 35);
+// プログレスバー
+const progress = Math.min(1, distance / GOAL_DISTANCE);
+ctx.fillStyle = '#555';
+ctx.fillRect(28, 43, W - 56, 8);
+ctx.fillStyle = '#2ecc71';
+ctx.fillRect(28, 43, (W - 56) * progress, 8);
+// 7. タイトル / ゲームオーバー / クリア画面のオーバーレイ
+if (gameState !== 'PLAYING') {
+ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+ctx.fillRect(0, 0, W, H);
+ctx.textAlign = 'center';
+if (gameState === 'TITLE') {
+ctx.fillStyle = '#f1c40f';
+ctx.font = 'bold 30px sans-serif';
+ctx.fillText('歩きスマホ', W / 2, 220);
+ctx.fillStyle = '#fff';
+ctx.font = 'bold 24px sans-serif';
+ctx.fillText('デュアルワールド', W / 2, 260);
+ctx.font = '15px sans-serif';
+ctx.fillStyle = '#ecf0f1';
+ctx.fillText('【上の歩道】マンホール・電柱を左右で回避！', W / 2, 330);
+ctx.fillText('【上の歩道】木の枝は「しゃがむ」で回避！', W / 2, 360);
+ctx.fillText('【手元のスマホ】トゲと穴を「JUMP」で回避！', W / 2, 390);
+ctx.fillStyle = '#ff7675';
+ctx.fillText('※どっちかでミスしたら即ゲームオーバー！', W / 2, 435);
+ctx.fillStyle = '#2ecc71';
+ctx.font = 'bold 20px sans-serif';
+ctx.fillText('▶ タップ または SPACE でスタート', W / 2, 510);
+} else if (gameState === 'GAMEOVER') {
+ctx.fillStyle = '#ff4757';
+ctx.font = 'bold 38px sans-serif';
+ctx.fillText('GAME OVER', W / 2, 270);
+ctx.fillStyle = '#fff';
+ctx.font = 'bold 18px sans-serif';
+ctx.fillText(gameOverReason, W / 2, 330);
+ctx.fillStyle = '#dfe4ea';
+ctx.font = '16px sans-serif';
+ctx.fillText(記録: ${Math.floor(distance)}m / ${GOAL_DISTANCE}m, W / 2, 375);
+ctx.fillStyle = '#f1c40f';
+ctx.font = 'bold 20px sans-serif';
+ctx.fillText('↻ タップ または SPACE でリトライ', W / 2, 450);
+} else if (gameState === 'CLEAR') {
+ctx.fillStyle = '#2ecc71';
+ctx.font = 'bold 34px sans-serif';
+ctx.fillText('STAGE CLEAR!!', W / 2, 270);
+ctx.fillStyle = '#fff';
+ctx.font = 'bold 18px sans-serif';
+ctx.fillText('ゲームをクリアしつつ無傷で駅に到着！', W / 2, 330);
+ctx.fillStyle = '#f1c40f';
+ctx.font = 'bold 20px sans-serif';
+ctx.fillText('↻ タップ で もう一度遊ぶ', W / 2, 430);
+}
+ctx.textAlign = 'left';
+}
+}
+// メインループ
+function loop() {
+update();
+draw();
+requestAnimationFrame(loop);
+}
+loop();
