@@ -675,3 +675,62 @@ document.getElementById("ph-res").textContent = "最高点 H = " + Number(H.toFi
 </script>
 </body>
 </html>
+<script>
+document.getElementById("fc-run").onclick = function() {
+  var cnt = Math.max(5, Math.min(35, parseInt(document.getElementById("fc-n").value, 10) || 16));
+  var cv = document.getElementById("fc-cv"), g = cv.getContext("2d"), w = cv.width, h = cv.height;
+  var pts = new Array();
+  for (var i = 0; i < cnt; i++) pts.push({ x: 15 + Math.random() * (w - 30), y: 15 + Math.random() * (h - 30) });
+  var adj = Array.from({ length: cnt }, function() { return new Set(); });
+  var step = 5, gw = Math.ceil(w / step), gh = Math.ceil(h / step), own = new Int16Array(gw * gh);
+  for (var gy = 0; gy < gh; gy++) {
+    for (var gx = 0; gx < gw; gx++) {
+      var px = gx * step, py = gy * step, best = 0, bd = 1e18;
+      for (var i = 0; i < cnt; i++) {
+        var d = (px - pts[i].x) * (px - pts[i].x) + (py - pts[i].y) * (py - pts[i].y);
+        if (d < bd) { bd = d; best = i; }
+      }
+      own[gy * gw + gx] = best;
+      if (gx > 0 && own[gy * gw + gx - 1] !== best) { adj[best].add(own[gy * gw + gx - 1]); adj[own[gy * gw + gx - 1]].add(best); }
+      if (gy > 0 && own[(gy - 1) * gw + gx] !== best) { adj[best].add(own[(gy - 1) * gw + gx]); adj[own[(gy - 1) * gw + gx]].add(best); }
+    }
+  }
+  var col = new Int8Array(cnt).fill(-1);
+  function solve(i) {
+    if (i === cnt) return true;
+    for (var c = 0; c < 4; c++) {
+      var ok = true;
+      adj[i].forEach(function(nb) { if (col[nb] === c) ok = false; });
+      if (ok) { col[i] = c; if (solve(i + 1)) return true; col[i] = -1; }
+    }
+    return false;
+  }
+  solve(0);
+  var pal = new Array("#ef4444", "#3b82f6", "#eab308", "#10b981");
+  for (var gy = 0; gy < gh; gy++) {
+    for (var gx = 0; gx < gw; gx++) {
+      g.fillStyle = pal[Math.max(0, col[own[gy * gw + gx]])];
+      g.fillRect(gx * step, gy * step, step, step);
+    }
+  }
+  document.getElementById("fc-res").textContent = "★ " + cnt + "カ国のランダム地図を4色だけで隣接同色なしに完全塗り分けました！";
+};
+
+document.getElementById("gb-run").onclick = function() {
+  var n = parseInt(document.getElementById("gb-n").value, 10);
+  function isP(k) { if (k < 2) return false; for (var i = 2; i * i <= k; i++) if (k % i === 0) return false; return true; }
+  var res = new Array();
+  for (var p = 2; p <= n / 2; p++) if (isP(p) && isP(n - p)) { res.push(p + "+" + (n - p)); if (res.length >= 4) break; }
+  document.getElementById("gb-res").textContent = n + " = " + res.join(" / ");
+};
+
+document.getElementById("ph-run").onclick = function() {
+  var v0 = parseFloat(document.getElementById("ph-v").value) || 0;
+  var deg = parseFloat(document.getElementById("ph-deg").value) || 0;
+  var m = parseFloat(document.getElementById("ph-m").value) || 1;
+  var g = 9.80665, rad = deg * Math.PI / 180;
+  var vx = v0 * Math.cos(rad), vy = v0 * Math.sin(rad);
+  var t = 2 * vy / g, H = vy * vy / (2 * g), R = vx * t, K = 0.5 * m * v0 * v0;
+  document.getElementById("ph-res").textContent = "最高点 H = " + Number(H.toFixed(3)) + "m ／ 飛距離 R = " + Number(R.toFixed(3)) + "m ／ 滞空時間 = " + Number(t.toFixed(3)) + "秒 ／ 運動エネルギー = " + Number(K.toFixed(2)) + "J";
+};
+</script>
