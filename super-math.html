@@ -689,3 +689,54 @@ document.getElementById("ph-res").textContent = "最高点 H = " + Number(H.toFi
 </script>
 </body>
 </html>
+})();
+</script>
+<script>
+document.addEventListener("click", function(e) {
+  var btn = e.target.closest("button");
+  if (!btn || !btn.id) return;
+
+  function normS(s) {
+    return String(s || "").replace(/[！-～]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[×・]/g, "*").replace(/[÷／]/g, "/").replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/\^/g, "**")
+      .replace(/\bsin\b/g, "Math.sin").replace(/\bcos\b/g, "Math.cos").replace(/\btan\b/g, "Math.tan")
+      .replace(/\bexp\b/g, "Math.exp").replace(/\blog\b/g, "Math.log").replace(/\bsqrt\b/g, "Math.sqrt")
+      .replace(/\bpi\b|π/gi, "Math.PI").replace(/\be\b/g, "Math.E")
+      .replace(/(\d)([a-zA-Z(])/g, "$1*$2").replace(/\)(\d|[a-zA-Z(])/g, ")*$1");
+  }
+  function fn1(s) { return new Function("x", "return " + normS(s) + ";"); }
+
+  if (btn.id === "u-run") {
+    var raw = document.getElementById("u-in").value.trim(), res = document.getElementById("u-res");
+    try {
+      if (raw.indexOf(",") >= 0 && raw.indexOf("=") >= 0) {
+        var ps = raw.split(","), p1 = ps[0].split("="), p2 = ps[1].split("=");
+        var f1 = new Function("x,y", "return (" + normS(p1[0]) + ")-(" + normS(p1[1]) + ");");
+        var f2 = new Function("x,y", "return (" + normS(p2[0]) + ")-(" + normS(p2[1]) + ");");
+        var c1 = f1(0,0), a1 = f1(1,0)-c1, b1 = f1(0,1)-c1, c2 = f2(0,0), a2 = f2(1,0)-c2, b2 = f2(0,1)-c2;
+        var det = a1*b2 - b1*a2;
+        res.textContent = Math.abs(det)<1e-9 ? "解なし" : "★ 解： x = " + Number(((-c1*b2+b1*c2)/det).toFixed(5)) + ",  y = " + Number(((-a1*c2+c1*a2)/det).toFixed(5));
+      } else if (raw.indexOf("=") >= 0) {
+        var ab = raw.split("="), f = new Function("x", "return (" + normS(ab[0]) + ")-(" + normS(ab[1]) + ");");
+        var f0 = f(0), f1v = f(1), fm1 = f(-1), f2v = f(2), fm2 = f(-2);
+        var a = (f2v - 2*f1v + 2*fm1 - fm2)/12, b = (f1v + fm1 - 2*f0)/2, c = (f1v - fm1)/2 - a, d = f0;
+        if (Math.abs(a) < 1e-6 && Math.abs(b) < 1e-6) {
+          res.textContent = Math.abs(c)<1e-6 ? "解なし/恒等式" : "【一次方程式】\n" + c + "x = " + (-d) + "\n★ 解： x = " + Number((-d/c).toFixed(6));
+        } else if (Math.abs(a) < 1e-6) {
+          var D = c*c - 4*b*d;
+          res.textContent = D >= 0 ? "【二次方程式】D = " + D + "\n★ 解： x = " + Number(((-c+Math.sqrt(D))/(2*b)).toFixed(5)) + ", " + Number(((-c-Math.sqrt(D))/(2*b)).toFixed(5))
+                                   : "【二次方程式】虚数解： x = " + Number((-c/(2*b)).toFixed(4)) + " ± " + Number((Math.sqrt(-D)/(2*b)).toFixed(4)) + "i";
+        } else {
+          var roots = new Array();
+          for (var r = -50; r <= 50; r++) if (Math.abs(f(r)) < 1e-5) roots.push(r);
+          res.textContent = "【三次方程式】整数解： " + (roots.length ? roots.join(", ") : "範囲外");
+        }
+      } else {
+        res.textContent = "★ 計算結果： " + Number(fn1(raw)(0).toFixed(8));
+      }
+    } catch (err) { res.textContent = "数式エラー：" + err.message; }
+  }
+});
+</script>
+</body>
+</html>
