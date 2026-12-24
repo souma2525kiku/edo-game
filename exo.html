@@ -212,3 +212,29 @@ requestAnimationFrame(loop);
 </script>
 </body>
 </html>
+<script>
+(function(){
+  const _origLoop = window.loop;
+  window.loop = function(now){
+    if(typeof _origLoop === 'function') _origLoop(now);
+    const r = Number(ri.value);
+    ox.font = 'bold 11px sans-serif';
+    if(tg){
+      ox.strokeStyle = '#38bdf8';
+      ox.lineWidth = 2.5;
+      ox.beginPath(); ox.arc(tg.x, tg.y, r + 5, 0, Math.PI * 2); ox.stroke();
+      ox.fillStyle = '#38bdf8';
+      ox.fillText('TARGET', tg.x + r + 8, tg.y + 4);
+    }
+    if(refs && refs.length){
+      refs.forEach((s, idx) => {
+        ox.strokeStyle = '#34d399';
+        ox.lineWidth = 2;
+        ox.beginPath(); ox.arc(s.x, s.y, r + 4, 0, Math.PI * 2); ox.stroke();
+        ox.fillStyle = '#34d399';
+        ox.fillText('REF ' + (idx + 1), s.x + r + 7, s.y + 4);
+      });
+    }
+  };
+})();
+</script>
