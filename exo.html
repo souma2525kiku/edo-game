@@ -8,8 +8,9 @@
 body{margin:0;font-family:sans-serif;background:#070b14;color:#e6eefc;padding:10px}
 .wrap{max-width:900px;margin:0 auto;display:grid;gap:10px}
 .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-button,select{background:#14223a;color:#fff;border:1px solid #1e2d4a;border-radius:6px;padding:8px 12px;font-size:14px}
+button,select{background:#14223a;color:#fff;border:1px solid #1e2d4a;border-radius:6px;padding:8px 11px;font-size:13px}
 button.primary{background:#4da3ff;color:#051022;font-weight:bold;border:none}
+button.auto{background:#34d399;color:#051022;font-weight:bold;border:none}
 button:disabled{opacity:.4}
 .status{background:#17253d;border-left:3px solid #4da3ff;padding:8px;font-size:13px}
 .stage{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;overflow:hidden}
@@ -24,11 +25,12 @@ canvas.chart{width:100%;height:200px;background:#070c16;border:1px solid #1e2d4a
 <div class="wrap">
 <div class="controls">
 <button id="btnCam" class="primary">カメラ開始</button>
+<button id="btnAuto" class="auto">星を自動検出</button>
 <button id="btnDemo">デモ星野</button>
 <button id="btnRec" disabled>測光スタート</button>
 <button id="btnReset">リセット</button>
 </div>
-<div class="status" id="st">待機中：「カメラ開始」または「デモ星野」を押してください。</div>
+<div class="status" id="st">待機中：「カメラ開始」を押して光（星）を映し、「星を自動検出」を押してください。</div>
 <div class="stage">
 <video id="vid" playsinline autoplay muted></video>
 <canvas id="ov" class="overlay"></canvas>
@@ -65,31 +67,51 @@ document.getElementById('btnCam').onclick=async()=>{
     try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
     catch(e){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
     demo=false;vid.srcObject=stream;await vid.play();
-    st.textContent='起動完了！①青(対象星) ②緑(比較星)の順にタップしてください。';
+    st.textContent='起動完了！光（星）を2つ映して「星を自動検出」を押してください。';
   }catch(e){st.textContent='エラー: '+e.name+' / '+e.message;}
+};
+
+document.getElementById('btnAuto').onclick=()=>{
+  if(!demo&&vid.readyState>=2)wctx.drawImage(vid,0,0,wk.width,wk.height);
+  const w=wk.width,h=wk.height,d=wctx.getImageData(0,0,w,h).data;
+  const step=4,cands=[];
+  for(let y=20;y<h-20;y+=step)for(let x=20;x<w-20;x+=step){
+    const i=(y*w+x)*4,l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+    if(l>110)cands.push({x,y,l});
+  }
+  cands.sort((a,b)=>b.l-a.l);
+  const stars=[];
+  for(const c of cands){
+    if(stars.every(s=>Math.hypot(s.x-c.x,s.y-c.y)>38)){
+      stars.push({x:c.x,y:c.y});
+      if(stars.length>=2)break;
+    }
+  }
+  if(stars.length<2){
+    st.textContent='光が2つ見つかりません。明るい星（またはライト）を2つ映してください。';
+    return;
+  }
+  tg=stars[0];rf=stars[1];base=null;pts=[];btnRec.disabled=false;
+  st.textContent='自動ロックオン完了！「測光スタート」を押してください。';
 };
 
 document.getElementById('btnDemo').onclick=()=>{
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;}
-  demo=true;d0=performance.now();
-  tg={x:ov.width*.4,y:ov.height*.5};rf={x:ov.width*.7,y:ov.height*.35};
-  pts=[];base=null;btnRec.disabled=false;
-  st.textContent='デモ星野：「測光スタート」を押してください。';
+  demo=true;d0=performance.now();tg=rf=base=null;pts=[];btnRec.disabled=true;
+  st.textContent='デモ星野起動：「星を自動検出」を押してみてください！';
 };
 
 ov.onclick=(e)=>{
   const r=ov.getBoundingClientRect();
   const x=(e.clientX-r.left)*(ov.width/r.width),y=(e.clientY-r.top)*(ov.height/r.height);
-  if(!tg){tg={x,y};st.textContent='次に比較星（緑）をタップしてください。';}
-  else if(!rf){rf={x,y};btnRec.disabled=false;st.textContent='準備完了！「測光スタート」を押してください。';}
-  else{tg={x,y};}
+  if(!tg)tg={x,y};else if(!rf){rf={x,y};btnRec.disabled=false;}else tg={x,y};
   base=null;
 };
 
 document.getElementById('btnReset').onclick=()=>{
   tg=rf=base=null;pts=[];rec=false;clearInterval(tm);
   btnRec.textContent='測光スタート';btnRec.disabled=true;drawChart();
-  st.textContent='リセットしました。星を2つタップしてください。';
+  st.textContent='リセットしました。';
 };
 
 function drawDemo(now){
