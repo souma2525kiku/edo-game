@@ -6,236 +6,206 @@
 <title>ExoTransit Auto</title>
 <style>
 body{margin:0;font-family:sans-serif;background:#060913;color:#e6eefc;padding:8px}
-.wrap{max-width:900px;margin:0 auto;display:grid;gap:7px}
-.auto-card{background:#0e172a;border:1px solid #223456;border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:center}
-.auto-title{font-size:13px;font-weight:bold;color:#38bdf8}
-.auto-sub{font-size:11px;color:#94a3b8;margin-top:2px}
-.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wrap{max-width:800px;margin:0 auto;display:grid;gap:7px}
+.card{background:#0e172a;border:1px solid #223456;border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 button{background:#132038;color:#fff;border:1px solid #223456;border-radius:6px;padding:8px 11px;font-size:13px;font-weight:bold}
-button.primary{background:#38bdf8;color:#04101f;border:none}
-button.auto{background:#34d399;color:#04101f;border:none;flex:1}
-.status{background:#16243d;border-left:3px solid #38bdf8;padding:6px 8px;font-size:12px}
-.stage{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;overflow:hidden;border:1px solid #1e2d4a}
-video,canvas.overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-canvas.chart{width:100%;height:210px;background:#070c17;border:1px solid #1e2d4a;border-radius:8px}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
-.metric{background:#0e172a;padding:5px 2px;border-radius:6px;border:1px solid #1e2d4a;font-size:10.5px;color:#94a3b8}
-.metric b{display:block;font-size:13.5px;margin-top:2px;color:#f8fafc;font-family:monospace}
+button.p{background:#38bdf8;color:#04101f;border:none}
+button.g{background:#34d399;color:#04101f;border:none;flex:1}
+.st{background:#16243d;border-left:3px solid #38bdf8;padding:6px 8px;font-size:12px}
+.box{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;overflow:hidden;border:1px solid #1e2d4a}
+video,canvas.ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+canvas.ch{width:100%;height:200px;background:#070c17;border:1px solid #1e2d4a;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
+.m{background:#0e172a;padding:5px 2px;border-radius:6px;border:1px solid #1e2d4a;font-size:10.5px;color:#94a3b8}
+.m b{display:block;font-size:13px;margin-top:2px;color:#fff;font-family:monospace}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="auto-card">
-  <div>
-    <div class="auto-title" id="tName">自動選定中...</div>
-    <div class="auto-sub" id="tInfo">現在時刻から最適天体を自動選択</div>
-  </div>
-  <span style="font-size:11px;background:#1e293b;padding:4px 7px;border-radius:4px;color:#34d399;">AUTO</span>
+<div class="card">
+  <div><div id="tn" style="font-size:13px;font-weight:bold;color:#38bdf8"></div><div id="ti" style="font-size:11px;color:#94a3b8"></div></div>
+  <span style="font-size:11px;background:#1e293b;padding:3px 6px;border-radius:4px;color:#34d399">AUTO</span>
 </div>
-<div class="controls">
-  <button id="btnCam" class="primary">カメラ開始</button>
-  <button id="btnDemo">デモ星野</button>
-  <button id="btnAutoRun" class="auto">全自動ロック＆観測開始</button>
-  <button id="btnReset">リセット</button>
+<div class="row">
+  <button id="bCam" class="p">カメラ開始</button>
+  <button id="bDemo">デモ星野</button>
+  <button id="bRun" class="g">全自動ロック＆観測</button>
+  <button id="bRst">リセット</button>
 </div>
-<div class="status" id="st">待機中：「カメラ開始」または「デモ星野」を押してください。</div>
-<div class="stage">
-  <video id="vid" playsinline autoplay muted></video>
-  <canvas id="ov" class="overlay"></canvas>
-</div>
-<div class="controls" style="font-size:11.5px;">
+<div class="st" id="st">待機中：「カメラ開始」または「デモ星野」を押してください。</div>
+<div class="box"><video id="vid" playsinline autoplay muted></video><canvas id="ov" class="ov"></canvas></div>
+<div class="row" style="font-size:11.5px">
   <label>円:<span id="rv">15</span>px <input id="ri" type="range" min="8" max="38" value="15"></label>
   <label>滑らかさ:<span id="sv">12</span> <input id="si" type="range" min="1" max="25" value="12"></label>
 </div>
-<div class="metrics">
-  <div class="metric">経過時間<b id="mT">00:00</b></div>
-  <div class="metric">減光度(Δmag)<b id="mM">+0.000</b></div>
-  <div class="metric">減光率(%)<b id="mD">0.00%</b></div>
-  <div class="metric">相対光度<b id="mF">1.0000</b></div>
+<div class="grid">
+  <div class="m">経過時間<b id="mT">00:00</b></div>
+  <div class="m">減光度(Δmag)<b id="mM">+0.000</b></div>
+  <div class="m">減光率(%)<b id="mD">0.00%</b></div>
+  <div class="m">相対光度<b id="mF">1.0000</b></div>
 </div>
-<canvas id="ch" class="chart"></canvas>
+<canvas id="ch" class="ch"></canvas>
 </div>
 <script>
-const CATALOG=[
-  {name:'WASP-43 b（ろくぶんぎ座）',dip:0.025,info:'自動選定: 冬夜空の最適ターゲット ｜ 予想減光 2.5%'},
-  {name:'WASP-12 b（ぎょしゃ座）',dip:0.014,info:'自動選定: 天頂付近の超高温惑星 ｜ 予想減光 1.4%'},
-  {name:'HD 189733 b（こぎつね座）',dip:0.024,info:'自動選定: 王道の青い巨大惑星 ｜ 予想減光 2.4%'}
+const CAT=[
+  {n:'🎯 WASP-43 b（ろくぶんぎ座）',d:0.025,i:'自動選定: 冬夜空の最適ターゲット ｜ 予想減光 2.5%'},
+  {n:'🎯 WASP-12 b（ぎょしゃ座）',d:0.014,i:'自動選定: 天頂付近の超高温惑星 ｜ 予想減光 1.4%'},
+  {n:'🎯 HD 189733 b（こぎつね座）',d:0.024,i:'自動選定: 王道の青い巨大惑星 ｜ 予想減光 2.4%'}
 ];
-let curTarget=CATALOG[0];
-function autoSelectTarget(){
+let cur=CAT[0];
+function pick(){
   const h=new Date().getHours();
-  curTarget=(h>=18||h<=2)?CATALOG[0]:(h>2&&h<=6)?CATALOG[1]:CATALOG[2];
-  document.getElementById('tName').textContent='🎯 '+curTarget.name;
-  document.getElementById('tInfo').textContent=curTarget.info;
+  cur=(h>=18||h<=2)?CAT[0]:(h>2&&h<=6)?CAT[1]:CAT[2];
+  document.getElementById('tn').textContent=cur.n;
+  document.getElementById('ti').textContent=cur.i;
 }
-autoSelectTarget();
+pick();
 
-const vid=document.getElementById('vid'),ov=document.getElementById('ov'),octx=ov.getContext('2d');
-const ch=document.getElementById('ch'),cctx=ch.getContext('2d'),st=document.getElementById('st');
-const wk=document.createElement('canvas'),wctx=wk.getContext('2d',{willReadFrequently:true});
-let stream=null,demo=false,d0=0,rec=false,recStart=0,tm=null,tg=null,refs=[],base=null,rawPts=[],pts=[],times=[];
-const ri=document.getElementById('ri'),rv=document.getElementById('rv');
-const si=document.getElementById('si'),sv=document.getElementById('sv');
+const vid=document.getElementById('vid'),ov=document.getElementById('ov'),ox=ov.getContext('2d');
+const ch=document.getElementById('ch'),cx=ch.getContext('2d'),st=document.getElementById('st');
+const wk=document.createElement('canvas'),wx=wk.getContext('2d',{willReadFrequently:true});
+let stm=null,demo=false,d0=0,rec=false,t0=0,tm=null,tg=null,refs=[],base=null,raw=[],pts=[],tms=[];
+const ri=document.getElementById('ri'),rv=document.getElementById('rv'),si=document.getElementById('si'),sv=document.getElementById('sv');
 ri.oninput=()=>rv.textContent=ri.value;
-si.oninput=()=>{sv.textContent=si.value;recalcSmooth();drawChart();};
+si.oninput=()=>{sv.textContent=si.value;smooth();drawCh();};
 
 function sync(){
-  const w=ov.clientWidth||360,h=ov.clientHeight||270;
-  ov.width=wk.width=w;ov.height=wk.height=h;ch.width=ch.clientWidth||360;ch.height=210;drawChart();
+  ov.width=wk.width=ov.clientWidth||360;ov.height=wk.height=ov.clientHeight||270;
+  ch.width=ch.clientWidth||360;ch.height=200;drawCh();
 }
 window.onresize=sync;sync();
 
-function resetData(){
-  base=null;rawPts=[];pts=[];times=[];recStart=performance.now();
+function rst(){
+  base=null;raw=[];pts=[];tms=[];t0=performance.now();
   document.getElementById('mT').textContent='00:00';document.getElementById('mM').textContent='+0.000';
-  document.getElementById('mD').textContent='0.00%';document.getElementById('mF').textContent='1.0000';
-  drawChart();
+  document.getElementById('mD').textContent='0.00%';document.getElementById('mF').textContent='1.0000';drawCh();
 }
 
-document.getElementById('btnCam').onclick=async()=>{
+document.getElementById('bCam').onclick=async()=>{
   st.textContent='カメラ起動中...';
   try{
-    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
-    catch(e){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
-    demo=false;vid.srcObject=stream;await vid.play();
-    st.textContent='カメラ起動完了！「全自動ロック＆観測開始」を押してください。';
-  }catch(e){st.textContent='カメラエラー: '+e.name+' / '+e.message;}
+    try{stm=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
+    catch(e){stm=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
+    demo=false;vid.srcObject=stm;await vid.play();
+    st.textContent='カメラ起動完了！「全自動ロック＆観測」を押してください。';
+  }catch(e){st.textContent='カメラエラー: '+e.name;}
 };
 
-document.getElementById('btnDemo').onclick=()=>{
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;}
-  demo=true;d0=performance.now();tg=null;refs=[];resetData();
-  st.textContent='デモ星野起動！「全自動ロック＆観測開始」を押してください。';
+document.getElementById('bDemo').onclick=()=>{
+  if(stm){stm.getTracks().forEach(t=>t.stop());stm=null;vid.srcObject=null;}
+  demo=true;d0=performance.now();tg=null;refs=[];rst();
+  st.textContent='デモ星野起動！「全自動ロック＆観測」を押してください。';
 };
 
-document.getElementById('btnAutoRun').onclick=()=>{
-  if(rec){
-    rec=false;clearInterval(tm);document.getElementById('btnAutoRun').textContent='全自動ロック＆観測開始';
-    st.textContent='観測を一時停止しました。';return;
-  }
-  autoSelectTarget();
+document.getElementById('bRun').onclick=()=>{
+  if(rec){rec=false;clearInterval(tm);document.getElementById('bRun').textContent='全自動ロック＆観測';st.textContent='停止しました。';return;}
+  pick();
   if(demo)drawDemo(performance.now());
-  else if(vid.readyState>=2)wctx.drawImage(vid,0,0,wk.width,wk.height);
-  const w=wk.width,h=wk.height,d=wctx.getImageData(0,0,w,h).data,step=3,cands=[];
-  for(let y=15;y<h-15;y+=step)for(let x=15;x<w-15;x+=step){
+  else if(vid.readyState>=2)wx.drawImage(vid,0,0,wk.width,wk.height);
+  const w=wk.width,h=wk.height,d=wx.getImageData(0,0,w,h).data,cands=[];
+  for(let y=15;y<h-15;y+=3)for(let x=15;x<w-15;x+=3){
     const i=(y*w+x)*4,l=.299*d[i]+.587*d[i+1]+.114*d[i+2];
     if(l>65)cands.push({x,y,l});
   }
   cands.sort((a,b)=>b.l-a.l);
   const stars=[];
-  for(const c of cands){
-    if(stars.every(s=>Math.hypot(s.x-c.x,s.y-c.y)>24)){stars.push({x:c.x,y:c.y});if(stars.length>=5)break;}
-  }
+  for(const c of cands)if(stars.every(s=>Math.hypot(s.x-c.x,s.y-c.y)>24)){stars.push({x:c.x,y:c.y});if(stars.length>=5)break;}
   if(stars.length<2){st.textContent='光が2つ以上見つかりません。カメラかデモを起動して光を映してください。';return;}
-  tg=stars[0];refs=stars.slice(1);resetData();
-  rec=true;document.getElementById('btnAutoRun').textContent='観測ストップ';
+  tg=stars[0];refs=stars.slice(1);rst();rec=true;
+  document.getElementById('bRun').textContent='観測ストップ';
   st.textContent=`全自動観測中（対象1星＋比較${refs.length}星ロック完了）`;
-  sample();tm=setInterval(sample,250);
+  samp();tm=setInterval(samp,250);
 };
 
-document.getElementById('btnReset').onclick=()=>{
-  tg=null;refs=[];rec=false;clearInterval(tm);
-  document.getElementById('btnAutoRun').textContent='全自動ロック＆観測開始';
-  resetData();st.textContent='リセットしました。';
+document.getElementById('bRst').onclick=()=>{
+  tg=null;refs=[];rec=false;clearInterval(tm);document.getElementById('bRun').textContent='全自動ロック＆観測';rst();st.textContent='リセットしました。';
 };
 
 function drawDemo(now){
   const w=wk.width,h=wk.height,el=(now-d0)/1000;
-  wctx.fillStyle='#04070f';wctx.fillRect(0,0,w,h);
-  const dx=Math.sin(el*.22)*9,dy=Math.cos(el*.17)*6,ph=el%32,maxDip=curTarget.dip;
-  let dip=1;
-  if(ph>5&&ph<27){const u=(ph-16)/11;dip=1-maxDip*Math.exp(-Math.pow(u,4)*4.5);}
-  const star=(cx,cy,a,rad=19)=>{
-    const g=wctx.createRadialGradient(cx,cy,0,cx,cy,rad);
+  wx.fillStyle='#04070f';wx.fillRect(0,0,w,h);
+  const dx=Math.sin(el*.22)*9,dy=Math.cos(el*.17)*6,ph=el%32;
+  const dip=(ph>5&&ph<27)?1-cur.d*Math.exp(-Math.pow((ph-16)/11,4)*4.5):1;
+  const star=(x,y,a,r=19)=>{
+    const g=wx.createRadialGradient(x,y,0,x,y,r);
     g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');
-    wctx.fillStyle=g;wctx.beginPath();wctx.arc(cx,cy,rad,0,Math.PI*2);wctx.fill();
+    wx.fillStyle=g;wx.beginPath();wx.arc(x,y,r,0,Math.PI*2);wx.fill();
   };
-  star(w*.48+dx,h*.50+dy,dip,22);star(w*.76+dx,h*.28+dy,1,19);star(w*.22+dx,h*.26+dy,1,18);
-  star(w*.74+dx,h*.75+dy,1,18);star(w*.24+dx,h*.74+dy,1,17);
+  star(w*.48+dx,h*.50+dy,dip,22);star(w*.76+dx,h*.28+dy,1);star(w*.22+dx,h*.26+dy,1);star(w*.74+dx,h*.75+dy,1);star(w*.24+dx,h*.74+dy,1);
 }
 
 function meas(s,r){
   const out=r+8,x0=Math.max(0,Math.floor(s.x-out)),y0=Math.max(0,Math.floor(s.y-out));
   const x1=Math.min(wk.width,Math.ceil(s.x+out)),y1=Math.min(wk.height,Math.ceil(s.y+out));
-  const d=wctx.getImageData(x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0)).data;
-  let si=0,ci=0,ss=0,cs=0,wx=0,wy=0,ws=0;
+  const d=wx.getImageData(x0,y0,Math.max(1,x1-x0),Math.max(1,y1-y0)).data;
+  let si=0,ci=0,ss=0,cs=0,mx=0,my=0,ws=0;
   for(let py=y0;py<y1;py++)for(let px=x0;px<x1;px++){
     const i=((py-y0)*(x1-x0)+(px-x0))*4,l=.299*d[i]+.587*d[i+1]+.114*d[i+2],dist=Math.hypot(px-s.x,py-s.y);
-    if(dist<=r){si+=l;ci++;if(l>30){wx+=px*l;wy+=py*l;ws+=l;}}else if(dist<=out){ss+=l;cs++;}
+    if(dist<=r){si+=l;ci++;if(l>30){mx+=px*l;my+=py*l;ws+=l;}}else if(dist<=out){ss+=l;cs++;}
   }
-  if(ws>0){s.x=s.x*.75+(wx/ws)*.25;s.y=s.y*.75+(wy/ws)*.25;}
+  if(ws>0){s.x=s.x*.75+(mx/ws)*.25;s.y=s.y*.75+(my/ws)*.25;}
   return Math.max(.001,si-(cs?ss/cs:0)*ci);
 }
 
-function recalcSmooth(){
+function smooth(){
   const win=Number(si.value);
-  if(win<=1){pts=[...rawPts];return;}
-  pts=rawPts.map((_,i)=>{
-    let sum=0,wSum=0;
-    for(let j=Math.max(0,i-win);j<=Math.min(rawPts.length-1,i+win);j++){
-      const dist=(i-j)/(win*0.6),weight=Math.exp(-0.5*dist*dist);
-      sum+=rawPts[j]*weight;wSum+=weight;
+  if(win<=1){pts=[...raw];return;}
+  pts=raw.map((_,i)=>{
+    let sum=0,ws=0;
+    for(let j=Math.max(0,i-win);j<=Math.min(raw.length-1,i+win);j++){
+      const w=Math.exp(-0.5*Math.pow((i-j)/(win*0.6),2));sum+=raw[j]*w;ws+=w;
     }
-    return sum/wSum;
+    return sum/ws;
   });
 }
 
-function fmtTime(sec){
-  return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(Math.floor(sec%60)).padStart(2,'0');
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');}
+
+function drawCh(){
+  const w=ch.width,h=ch.height;cx.clearRect(0,0,w,h);
+  const td=cur.d,minV=pts.length?Math.min(1-td*1.3,...pts):1-td*1.3,maxV=pts.length?Math.max(1+td*0.4,...pts):1+td*0.4;
+  const sp=Math.max(.004,maxV-minV),toY=v=>h-24-((v-minV)/sp)*(h-40),y1=toY(1),yd=toY(1-td);
+  cx.strokeStyle='#2b3f66';cx.setLineDash([4,4]);cx.lineWidth=1;cx.beginPath();cx.moveTo(42,y1);cx.lineTo(w-10,y1);cx.stroke();
+  cx.strokeStyle='rgba(248,113,113,0.4)';cx.beginPath();cx.moveTo(42,yd);cx.lineTo(w-10,yd);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle='#64748b';cx.font='10px monospace';cx.fillText('1.000',4,y1+3);cx.fillText((1-td).toFixed(3),4,yd+3);
+  if(tms.length){cx.fillText(fmt(tms[0]),42,h-6);cx.fillText(fmt(tms[tms.length-1]),w-40,h-6);}
+  if(pts.length<2)return;
+  const cs=pts.map((v,i)=>({x:42+(i/(pts.length-1))*(w-52),y:toY(v)}));
+  cx.beginPath();cx.moveTo(cs[0].x,cs[0].y);
+  for(let i=0;i<cs.length-1;i++){
+    const p0=cs[i===0?i:i-1],p1=cs[i],p2=cs[i+1],p3=cs[i+2<cs.length?i+2:i+1];
+    cx.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y);
+  }
+  cx.strokeStyle='#38bdf8';cx.lineWidth=2.5;cx.stroke();
+  cx.lineTo(cs[cs.length-1].x,h-18);cx.lineTo(cs[0].x,h-18);cx.closePath();
+  const g=cx.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(56,189,248,0.28)');g.addColorStop(1,'rgba(56,189,248,0)');
+  cx.fillStyle=g;cx.fill();
 }
 
-function drawChart(){
-  const w=ch.width,h=ch.height;cctx.clearRect(0,0,w,h);
-  const targetDip=curTarget.dip;
-  const minV=pts.length?Math.min(1-targetDip*1.3,...pts):1-targetDip*1.3;
-  const maxV=pts.length?Math.max(1+targetDip*0.4,...pts):1+targetDip*0.4;
-  const sp=Math.max(.004,maxV-minV),toY=v=>h-24-((v-minV)/sp)*(h-40);
-  const y1=toY(1.0),yDip=toY(1.0-targetDip);
-  cctx.strokeStyle='#2b3f66';cctx.setLineDash([4,4]);cctx.lineWidth=1;
-  cctx.beginPath();cctx.moveTo(42,y1);cctx.lineTo(w-10,y1);cctx.stroke();
-  cctx.strokeStyle='rgba(248,113,113,0.4)';
-  cctx.beginPath();cctx.moveTo(42,yDip);cctx.lineTo(w-10,yDip);cctx.stroke();
-  cctx.setLineDash([]);
-  cctx.fillStyle='#64748b';cctx.font='10px monospace';
-  cctx.fillText('1.000',4,y1+3);cctx.fillText((1-targetDip).toFixed(3),4,yDip+3);
-  if(times.length>0){cctx.fillText(fmtTime(times[0]),42,h-6);cctx.fillText(fmtTime(times[times.length-1]),w-40,h-6);}
-  if(pts.length<2)return;
-  const coords=pts.map((v,i)=>({x:42+(i/(pts.length-1))*(w-52),y:toY(v)}));
-  cctx.beginPath();cctx.moveTo(coords[0].x,coords[0].y);
-  for(let i=0;i<coords.length-1;i++){
-    const p0=coords[i===0?i:i-1],p1=coords[i],p2=coords[i+1],p3=coords[i+2<coords.length?i+2:i+1];
-    cctx.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y);
-  }
-  cctx.strokeStyle='#38bdf8';cctx.lineWidth=2.5;cctx.stroke();
-cctx.lineTo(coords[coords.length-1].x,h-18);cctx.lineTo(coords[0].x,h-18);cctx.closePath();
-const grad=cctx.createLinearGradient(0,0,0,h);
-grad.addColorStop(0,'rgba(56,189,248,0.28)');grad.addColorStop(1,'rgba(56,189,248,0.0)');
-cctx.fillStyle=grad;cctx.fill();
+function samp(){
+  if(!tg||!refs.length)return;
+  if(!demo&&vid.readyState>=2)wx.drawImage(vid,0,0,wk.width,wk.height);
+  const r=Number(ri.value),rat=meas(tg,r)/(refs.reduce((a,s)=>a+meas(s,r),0)/refs.length);
+  if(base===null)base=rat;
+  const el=(performance.now()-t0)/1000;raw.push(rat/base);tms.push(el);
+  if(raw.length>180){raw.shift();tms.shift();}
+  smooth();
+  const n=pts[pts.length-1],dm=-2.5*Math.log10(Math.max(0.0001,n));
+  document.getElementById('mT').textContent=fmt(el);
+  document.getElementById('mM').textContent=(dm>=0?'+':'')+dm.toFixed(4);
+  document.getElementById('mD').textContent=(Math.max(0,(1-n)*100)).toFixed(2)+'%';
+  document.getElementById('mF').textContent=n.toFixed(4);
+  drawCh();
 }
-function sample(){
-if(!tg||refs.length===0)return;
-if(!demo&&vid.readyState>=2)wctx.drawImage(vid,0,0,wk.width,wk.height);
-const r=Number(ri.value),fT=meas(tg,r),fR=refs.reduce((acc,star)=>acc+meas(star,r),0)/refs.length;
-const rat=fT/fR;if(base===null)base=rat;
-const elSec=(performance.now()-recStart)/1000;
-rawPts.push(rat/base);times.push(elSec);
-if(rawPts.length>180){rawPts.shift();times.shift();}
-recalcSmooth();
-const n=pts[pts.length-1],dipPct=Math.max(0,(1-n)100);
-const dMag=-2.5Math.log10(Math.max(0.0001,n));
-document.getElementById('mT').textContent=fmtTime(elSec);
-document.getElementById('mM').textContent=(dMag>=0?'+':'')+dMag.toFixed(4);
-document.getElementById('mD').textContent=dipPct.toFixed(2)+'%';
-document.getElementById('mF').textContent=n.toFixed(4);
-drawChart();
-}
+
 function loop(now){
-if(demo)drawDemo(now);
-octx.clearRect(0,0,ov.width,ov.height);
-if(demo)octx.drawImage(wk,0,0,ov.width,ov.height);
+  if(demo)drawDemo(now);
+ox.clearRect(0,0,ov.width,ov.height);
+if(demo)ox.drawImage(wk,0,0,ov.width,ov.height);
 const r=Number(ri.value);
-if(tg){octx.strokeStyle='#38bdf8';octx.lineWidth=2;octx.beginPath();octx.arc(tg.x,tg.y,r,0,Math.PI2);octx.stroke();}
-refs.forEach(s=>{octx.strokeStyle='#34d399';octx.lineWidth=2;octx.beginPath();octx.arc(s.x,s.y,r,0,Math.PI2);octx.stroke();});
+if(tg){ox.strokeStyle='#38bdf8';ox.lineWidth=2;ox.beginPath();ox.arc(tg.x,tg.y,r,0,Math.PI2);ox.stroke();}
+refs.forEach(s=>{ox.strokeStyle='#34d399';ox.lineWidth=2;ox.beginPath();ox.arc(s.x,s.y,r,0,Math.PI2);ox.stroke();});
 requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
