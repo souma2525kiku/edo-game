@@ -284,3 +284,46 @@ requestAnimationFrame(loop);
   }
 })();
 </script>
+<script>
+(function(){
+  const slidersRow = document.querySelectorAll('.row')[1];
+  if (slidersRow) {
+    const lbl = document.createElement('label');
+    lbl.style.cssText = 'font-size:11.5px;display:inline-flex;align-items:center;gap:4px;';
+    lbl.innerHTML = '比較星:<select id="refCntSel" style="background:#132038;color:#34d399;border:1px solid #223456;border-radius:4px;padding:3px 6px;font-weight:bold;"><option value="1">1星</option><option value="2">2星</option><option value="3">3星</option><option value="4" selected>4星</option></select>';
+    slidersRow.appendChild(lbl);
+
+    const refSel = document.getElementById('refCntSel');
+    let allDetectedRefs = [];
+
+    const bRun = document.getElementById('bRun');
+    if (bRun) {
+      bRun.addEventListener('click', function() {
+        setTimeout(() => {
+          if (typeof refs !== 'undefined' && refs.length > 0) {
+            allDetectedRefs = [...refs];
+            const limit = Number(refSel.value);
+            refs.length = 0;
+            refs.push(...allDetectedRefs.slice(0, limit));
+            const st = document.getElementById('st');
+            if (st && refs.length > 0) {
+              st.textContent = `全自動観測中（対象1星＋比較${refs.length}星ロック完了）`;
+            }
+          }
+        }, 30);
+      });
+    }
+
+    refSel.onchange = function() {
+      const limit = Number(this.value);
+      if (allDetectedRefs.length > 0 && typeof refs !== 'undefined') {
+        refs.length = 0;
+        refs.push(...allDetectedRefs.slice(0, limit));
+        if (typeof rst === 'function') rst();
+        const st = document.getElementById('st');
+        if (st) st.textContent = `比較星数を${refs.length}星に変更しました。`;
+      }
+    };
+  }
+})();
+</script>
