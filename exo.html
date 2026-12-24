@@ -238,3 +238,49 @@ requestAnimationFrame(loop);
   };
 })();
 </script>
+<script>
+(function(){
+  const CANDIDATES = [
+    { name: 'WASP-43 b（ろくぶんぎ座・冬夜空の最適天体）', dip: 0.025, info: '予想減光: 2.5% ｜ 距離: 約284光年 ｜ 冬の観測におすすめ' },
+    { name: 'HD 189733 b（こぎつね座・深い青い巨大惑星）', dip: 0.024, info: '予想減光: 2.4% ｜ 距離: 約64.5光年 ｜ アマチュア観測の王道' },
+    { name: 'HD 209458 b（ペガスス座・愛称オシリス）', dip: 0.015, info: '予想減光: 1.5% ｜ 距離: 約159光年 ｜ 歴史的トランジット惑星' },
+    { name: 'WASP-12 b（ぎょしゃ座・超高温の卵型惑星）', dip: 0.014, info: '予想減光: 1.4% ｜ 距離: 約1,410光年 ｜ 公転周期約1.1日' },
+    { name: 'TRAPPIST-1 e（みずがめ座・地球型ハビタブル惑星）', dip: 0.005, info: '予想減光: 0.5% ｜ 距離: 約40光年 ｜ 地球サイズの岩石惑星' }
+  ];
+
+  const card = document.querySelector('.card');
+  if (card) {
+    const box = document.createElement('div');
+    box.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid #223456;width:100%';
+    box.innerHTML = '<div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">🔭 観測候補の系外惑星を選択:</div>';
+    
+    const sel = document.createElement('select');
+    sel.style.cssText = 'width:100%;background:#132038;color:#fff;border:1px solid #38bdf8;border-radius:6px;padding:7px;font-size:12.5px;font-weight:bold;';
+    
+    CANDIDATES.forEach((c, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = (idx + 1) + '. ' + c.name;
+      sel.appendChild(opt);
+    });
+
+    sel.onchange = function() {
+      const item = CANDIDATES[Number(this.value)];
+      if (typeof cur !== 'undefined') {
+        cur.n = '🎯 ' + item.name;
+        cur.d = item.dip;
+        cur.i = item.info;
+      }
+      const tn = document.getElementById('tn');
+      const ti = document.getElementById('ti');
+      if (tn) tn.textContent = '🎯 ' + item.name;
+      if (ti) ti.textContent = item.info;
+      if (typeof rst === 'function') rst();
+    };
+
+    box.appendChild(sel);
+    card.style.flexWrap = 'wrap';
+    card.appendChild(box);
+  }
+})();
+</script>
