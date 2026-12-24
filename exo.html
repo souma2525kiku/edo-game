@@ -15,7 +15,7 @@ button:disabled{opacity:.4}
 .status{background:#17253d;border-left:3px solid #4da3ff;padding:8px;font-size:13px}
 .stage{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;overflow:hidden}
 video,canvas.overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-canvas.chart{width:100%;height:200px;background:#070c16;border:1px solid #1e2d4a;border-radius:8px}
+canvas.chart{width:100%;height:210px;background:#070c16;border:1px solid #1e2d4a;border-radius:8px}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .metric{background:#0e1626;padding:6px;border-radius:6px;border:1px solid #1e2d4a;font-size:12px}
 .metric b{display:block;font-size:16px;margin-top:2px}
@@ -30,14 +30,15 @@ canvas.chart{width:100%;height:200px;background:#070c16;border:1px solid #1e2d4a
 <button id="btnRec" disabled>測光スタート</button>
 <button id="btnReset">リセット</button>
 </div>
-<div class="status" id="st">待機中：「カメラ開始」を押して光（星）を映し、「星を自動検出」を押してください。</div>
+<div class="status" id="st">待機中：「カメラ開始」または「デモ星野」を押してください。</div>
 <div class="stage">
 <video id="vid" playsinline autoplay muted></video>
 <canvas id="ov" class="overlay"></canvas>
 </div>
 <div class="controls">
 <label>半径:<span id="rv">18</span>px <input id="ri" type="range" min="8" max="42" value="18"></label>
-<select id="iv"><option value="500">0.5秒</option><option value="1000" selected>1秒</option></select>
+<label>滑らかさ:<span id="sv">5</span> <input id="si" type="range" min="1" max="15" value="5"></label>
+<select id="iv"><option value="300" selected>0.3秒</option><option value="1000">1秒</option></select>
 </div>
 <div class="metrics">
 <div class="metric">相対光度<b id="mF">-</b></div>
@@ -50,14 +51,17 @@ canvas.chart{width:100%;height:200px;background:#070c16;border:1px solid #1e2d4a
 const vid=document.getElementById('vid'),ov=document.getElementById('ov'),octx=ov.getContext('2d');
 const ch=document.getElementById('ch'),cctx=ch.getContext('2d'),st=document.getElementById('st');
 const wk=document.createElement('canvas'),wctx=wk.getContext('2d',{willReadFrequently:true});
-let stream=null,demo=false,d0=0,rec=false,tm=null,tg=null,rf=null,base=null,pts=[];
-const ri=document.getElementById('ri'),rv=document.getElementById('rv'),btnRec=document.getElementById('btnRec');
+let stream=null,demo=false,d0=0,rec=false,tm=null,tg=null,rf=null,base=null,rawPts=[],pts=[];
+const ri=document.getElementById('ri'),rv=document.getElementById('rv');
+const si=document.getElementById('si'),sv=document.getElementById('sv'),btnRec=document.getElementById('btnRec');
 ri.oninput=()=>rv.textContent=ri.value;
+si.oninput=()=>{sv.textContent=si.value;recalcSmooth();drawChart();};
 
 function sync(){
   const w=ov.clientWidth||360,h=ov.clientHeight||270;
   ov.width=wk.width=w;ov.height=wk.height=h;
-  ch.width=ch.clientWidth||360;ch.height=200;
+  ch.width=ch.clientWidth||360;ch.height=210;
+  drawChart();
 }
 window.onresize=sync;sync();
 
@@ -91,13 +95,13 @@ document.getElementById('btnAuto').onclick=()=>{
     st.textContent='光が2つ見つかりません。明るい星（またはライト）を2つ映してください。';
     return;
   }
-  tg=stars[0];rf=stars[1];base=null;pts=[];btnRec.disabled=false;
+  tg=stars[0];rf=stars[1];base=null;rawPts=[];pts=[];btnRec.disabled=false;
   st.textContent='自動ロックオン完了！「測光スタート」を押してください。';
 };
 
 document.getElementById('btnDemo').onclick=()=>{
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;}
-  demo=true;d0=performance.now();tg=rf=base=null;pts=[];btnRec.disabled=true;
+  demo=true;d0=performance.now();tg=rf=base=null;rawPts=[];pts=[];btnRec.disabled=true;
   st.textContent='デモ星野起動：「星を自動検出」を押してみてください！';
 };
 
@@ -105,11 +109,11 @@ ov.onclick=(e)=>{
   const r=ov.getBoundingClientRect();
   const x=(e.clientX-r.left)*(ov.width/r.width),y=(e.clientY-r.top)*(ov.height/r.height);
   if(!tg)tg={x,y};else if(!rf){rf={x,y};btnRec.disabled=false;}else tg={x,y};
-  base=null;
+  base=null;rawPts=[];pts=[];
 };
 
 document.getElementById('btnReset').onclick=()=>{
-  tg=rf=base=null;pts=[];rec=false;clearInterval(tm);
+  tg=rf=base=null;rawPts=[];pts=[];rec=false;clearInterval(tm);
   btnRec.textContent='測光スタート';btnRec.disabled=true;drawChart();
   st.textContent='リセットしました。';
 };
@@ -117,9 +121,9 @@ document.getElementById('btnReset').onclick=()=>{
 function drawDemo(now){
   const w=wk.width,h=wk.height,el=(now-d0)/1000;
   wctx.fillStyle='#04070f';wctx.fillRect(0,0,w,h);
-  const dx=Math.sin(el*.25)*12,dy=Math.cos(el*.18)*8,ph=el%45;
+  const dx=Math.sin(el*.25)*12,dy=Math.cos(el*.18)*8,ph=el%35;
   let dip=1;
-  if(ph>10&&ph<35){const u=(ph-22.5)/12.5;dip=1-0.015*Math.exp(-u*u*3.2);}
+  if(ph>6&&ph<28){const u=(ph-17)/11;dip=1-0.018*Math.exp(-u*u*2.8);}
   const star=(cx,cy,a)=>{
     const g=wctx.createRadialGradient(cx,cy,0,cx,cy,20);
     g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');
@@ -142,16 +146,49 @@ function meas(s,r){
   return Math.max(.001,si-(cs?ss/cs:0)*ci);
 }
 
+function recalcSmooth(){
+  const win=Number(si.value);
+  pts=rawPts.map((_,i)=>{
+    const s=Math.max(0,i-win+1),sub=rawPts.slice(s,i+1);
+    return sub.reduce((a,b)=>a+b,0)/sub.length;
+  });
+}
+
 function drawChart(){
   const w=ch.width,h=ch.height;cctx.clearRect(0,0,w,h);
+  const minV=pts.length?Math.min(.975,...pts):.975;
+  const maxV=pts.length?Math.max(1.015,...pts):1.015;
+  const sp=Math.max(.01,maxV-minV);
+  const toY=v=>h-18-((v-minV)/sp)*(h-36);
+
+  // 基準線(1.000)の点線
+  const y1=toY(1.0);
+  cctx.strokeStyle='#2b3f66';cctx.setLineDash([4,4]);cctx.lineWidth=1;
+  cctx.beginPath();cctx.moveTo(10,y1);cctx.lineTo(w-10,y1);cctx.stroke();
+  cctx.setLineDash([]);
+
   if(pts.length<2)return;
-  const minV=Math.min(.975,...pts),maxV=Math.max(1.025,...pts),sp=Math.max(.01,maxV-minV);
-  cctx.strokeStyle='#fbbf24';cctx.lineWidth=2;cctx.beginPath();
-  pts.forEach((v,i)=>{
-    const x=10+(i/(pts.length-1))*(w-20),y=h-15-((v-minV)/sp)*(h-30);
-    i===0?cctx.moveTo(x,y):cctx.lineTo(x,y);
-  });
-  cctx.stroke();
+  const coords=pts.map((v,i)=>({x:10+(i/(pts.length-1))*(w-20),y:toY(v)}));
+
+  // 滑らかなベジェ曲線パス生成
+  cctx.beginPath();
+  cctx.moveTo(coords[0].x,coords[0].y);
+  for(let i=0;i<coords.length-1;i++){
+    const xc=(coords[i].x+coords[i+1].x)/2,yc=(coords[i].y+coords[i+1].y)/2;
+    cctx.quadraticCurveTo(coords[i].x,coords[i].y,xc,yc);
+  }
+  cctx.lineTo(coords[coords.length-1].x,coords[coords.length-1].y);
+
+  cctx.strokeStyle='#38bdf8';cctx.lineWidth=2.5;cctx.stroke();
+
+  // 下側のグラデーション塗りつぶし
+  cctx.lineTo(coords[coords.length-1].x,h-10);
+  cctx.lineTo(coords[0].x,h-10);
+  cctx.closePath();
+  const grad=cctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'rgba(56,189,248,0.28)');
+  grad.addColorStop(1,'rgba(56,189,248,0.0)');
+  cctx.fillStyle=grad;cctx.fill();
 }
 
 function sample(){
@@ -159,7 +196,10 @@ function sample(){
   if(!demo&&vid.readyState>=2)wctx.drawImage(vid,0,0,wk.width,wk.height);
   const r=Number(ri.value),rat=meas(tg,r)/meas(rf,r);
   if(base===null)base=rat;
-  const n=rat/base;pts.push(n);if(pts.length>200)pts.shift();
+  rawPts.push(rat/base);
+  if(rawPts.length>180)rawPts.shift();
+  recalcSmooth();
+  const n=pts[pts.length-1];
   document.getElementById('mF').textContent=n.toFixed(4);
   document.getElementById('mM').textContent=(-2.5*Math.log10(Math.max(.0001,n))).toFixed(4);
   document.getElementById('mC').textContent=pts.length;
