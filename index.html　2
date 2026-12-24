@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExoTransit Scope — 系外惑星ライトカーブ自動プロッタ</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0e1626;
+      --border: #1e2d4a;
+      --text: #e6eefc;
+      --muted: #8ea3c7;
+      --accent: #4da3ff;
+      --good: #34d399;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .stage { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #000; border-radius: 8px; overflow: hidden; }
+    video, canvas.overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    canvas.overlay { cursor: crosshair; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select, input[type="range"] {
+      background: #14223a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); color: #051022; border: none; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pill { font-size: 0.8rem; padding: 4px 8px; border-radius: 999px; background: #132038; color: var(--muted); }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .metric { background: #09101d; border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+    .metric .k { font-size: 0.72rem; color: var(--muted); }
+    .metric .v { font-size: 1.02rem; font-weight: 700; margin-top: 2px; }
+    canvas.chart { width: 100%; height: 270px; background: #070c16; border-radius: 8px; border: 1px solid var(--border); }
+    .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>ExoTransit Scope <span class="sub">プロトタイプ（差分配光・ライトカーブ自動描画）</span></h1>
+      </div>
+      <div class="controls">
+        <span class="pill" id="modeBadge">モード: ターゲット星をクリック</span>
+        <button id="btnCam" class="primary">カメラ開始</button>
+        <button id="btnDemo">デモ星野で試す</button>
+        <button id="btnToggleRec" disabled>測光スタート</button>
+        <button id="btnExport" disabled>CSV出力</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="stage">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay" class="overlay"></canvas>
+        </div>
+        <div class="controls">
+          <label class="sub">測光半径: <span id="radVal">18</span>px <input id="radInput" type="range" min="8" max="42" value="18" /></label>
+          <label class="sub">サンプリング:
+            <select id="intervalSel">
+              <option value="500">0.5秒</option>
+              <option value="1000" selected>1秒</option>
+              <option value="2000">2秒</option>
+            </select>
+          </label>
+          <button id="btnResetStars">星指定リセット</button>
+        </div>
+        <div class="hint">
+          1. <b>ターゲット星（青）</b>を1回クリック → 2. <b>比較星（緑）</b>を1回クリック。<br>
+          3. 「測光スタート」で <code>Target / Ref</code> の相対輝度を自動追跡して記録します。実機ではカメラのAE/AFロック推奨。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="metrics">
+          <div class="metric"><div class="k">相対フラックス (T/R)</div><div class="v" id="mFlux">-</div></div>
+          <div class="metric"><div class="k">推定減光 (Δmag)</div><div class="v" id="mMag">-</div></div>
+          <div class="metric"><div class="k">サンプル数</div><div class="v" id="mCount">0</div></div>
+        </div>
+        <canvas id="chart" class="chart"></canvas>
+        <div class="hint" id="statusText">待機中：カメラを起動するか、デモ星野でトランジット減光（約1.5%）を検証できます。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const overlay = document.getElementById('overlay');
+    const octx = overlay.getContext('2d');
+    const chart = document.getElementById('chart');
+    const cctx = chart.getContext('2d');
+    const work = document.createElement('canvas');
+    const wctx = work.getContext('2d', { willReadFrequently: true });
+
+    let stream = null;
+    let demoMode = false;
+    let demoStart = performance.now();
+    let recording = false;
+    let timer = null;
+    let target = null;
+    let refStar = null;
+    let baseline = null;
+    let points = [];
+
+    const radInput = document.getElementById('radInput');
+    const radVal = document.getElementById('radVal');
+    const intervalSel = document.getElementById('intervalSel');
+    const modeBadge = document.getElementById('modeBadge');
+    const btnCam = document.getElementById('btnCam');
+    const btnDemo = document.getElementById('btnDemo');
+    const btnToggleRec = document.getElementById('btnToggleRec');
+    const btnExport = document.getElementById('btnExport');
+    const btnResetStars = document.getElementById('btnResetStars');
+
+    radInput.oninput = () => radVal.textContent = radInput.value;
+
+    function syncSize() {
+      const w = overlay.clientWidth || 640;
+      const h = overlay.clientHeight || 480;
+      overlay.width = work.width = w;
+      overlay.height = work.height = h;
+      chart.width = chart.clientWidth || 500;
+      chart.height = chart.clientHeight || 270;
+    }
+    window.addEventListener('resize', syncSize);
+    syncSize();
+
+    function updateBadge() {
+      if (!target) modeBadge.textContent = 'モード: ターゲット星（青）をクリック';
+      else if (!refStar) modeBadge.textContent = 'モード: 比較星（緑）をクリック';
+      else modeBadge.textContent = recording ? '測光中（自動追尾）' : '準備完了';
+      btnToggleRec.disabled = !(target && refStar);
+    }
+
+    btnCam.onclick = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        demoMode = false;
+        video.srcObject = stream;
+        await video.play();
+        document.getElementById('statusText').textContent = 'カメラ接続完了。星をクリックして指定してください。';
+      } catch (e) {
+        document.getElementById('statusText').textContent = 'カメラが使えない環境のため、デモ星野に切り替えるか権限を確認してください。';
+      }
+    };
+
+    btnDemo.onclick = () => {
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
+      demoMode = true;
+      demoStart = performance.now();
+      target = { x: overlay.width * 0.42, y: overlay.height * 0.48 };
+      refStar = { x: overlay.width * 0.68, y: overlay.height * 0.36 };
+      points = []; baseline = null;
+      updateBadge();
+      document.getElementById('statusText').textContent = 'デモ星野起動：トランジット減光（約1.5%）をシミュレーション中。';
+    };
+
+    overlay.onclick = (e) => {
+      const rect = overlay.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (overlay.width / rect.width);
+      const y = (e.clientY - rect.top) * (overlay.height / rect.height);
+      if (!target) target = { x, y };
+      else if (!refStar) refStar = { x, y };
+      else target = { x, y };
+      baseline = null;
+      updateBadge();
+    };
+
+    btnResetStars.onclick = () => {
+      target = null; refStar = null; baseline = null; points = [];
+      recording = false; clearInterval(timer); btnToggleRec.textContent = '測光スタート';
+      updateBadge(); drawChart();
+    };
+
+    function drawDemoFrame(now) {
+      const w = work.width, h = work.height;
+      wctx.fillStyle = '#04070f';
+      wctx.fillRect(0, 0, w, h);
+      const elapsed = (now - demoStart) / 1000;
+      const driftX = Math.sin(elapsed * 0.25) * 14;
+      const driftY = Math.cos(elapsed * 0.18) * 9;
+
+      const phase = (elapsed % 45);
+      let dip = 1.0;
+      if (phase > 10 && phase < 35) {
+        const u = (phase - 22.5) / 12.5;
+        dip = 1.0 - 0.015 * Math.exp(-u * u * 3.2);
+      }
+
+      const bgStars = [
+        [0.18, 0.22, 1.3], [0.82, 0.72, 1.5], [0.30, 0.78, 1.1], [0.74, 0.19, 1.2], [0.55, 0.62, 1.0]
+      ];
+      for (const [bx, by, r] of bgStars) {
+        wctx.fillStyle = 'rgba(210,225,255,0.65)';
+        wctx.beginPath(); wctx.arc(bx * w + driftX * 0.6, by * h + driftY * 0.6, r, 0, Math.PI * 2); wctx.fill();
+      }
+      const drawStar = (cx, cy, amp) => {
+        const g = wctx.createRadialGradient(cx, cy, 0, cx, cy, 24);
+        g.addColorStop(0, `rgba(255,255,255,${amp})`);
+        g.addColorStop(0.35, `rgba(170,210,255,${amp * 0.45})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        wctx.fillStyle = g;
+        wctx.beginPath(); wctx.arc(cx, cy, 24, 0, Math.PI * 2); wctx.fill();
+      };
+      drawStar(w * 0.42 + driftX, h * 0.48 + driftY, 1.0 * dip);
+      drawStar(w * 0.68 + driftX, h * 0.36 + driftY, 1.0);
+    }
+
+    function measureAperture(star, radius) {
+      const r = Math.max(8, radius);
+      const outer = r + 8;
+      const x0 = Math.max(0, Math.floor(star.x - outer));
+      const y0 = Math.max(0, Math.floor(star.y - outer));
+      const x1 = Math.min(work.width, Math.ceil(star.x + outer));
+      const y1 = Math.min(work.height, Math.ceil(star.y + outer));
+      const data = wctx.getImageData(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data;
+let sumInner = 0, cntInner = 0, sumSky = 0, cntSky = 0;
+let weightedX = 0, weightedY = 0, weightSum = 0;
+for (let py = y0; py < y1; py++) {
+for (let px = x0; px < x1; px++) {
+const idx = ((py - y0) * (x1 - x0) + (px - x0)) * 4;
+const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+const d = Math.hypot(px - star.x, py - star.y);
+if (d <= r) {
+sumInner += lum; cntInner++;
+if (lum > 35) { weightedX += px * lum; weightedY += py * lum; weightSum += lum; }
+} else if (d <= outer) {
+sumSky += lum; cntSky++;
+}
+}
+}
+const skyAvg = cntSky ? sumSky / cntSky : 0;
+const flux = Math.max(0.001, sumInner - skyAvg * cntInner);
+if (weightSum > 0) {
+star.x = star.x * 0.7 + (weightedX / weightSum) * 0.3;
+star.y = star.y * 0.7 + (weightedY / weightSum) * 0.3;
+}
+return flux;
+}
+function drawOverlay() {
+const r = Number(radInput.value);
+octx.clearRect(0, 0, overlay.width, overlay.height);
+if (demoMode) octx.drawImage(work, 0, 0, overlay.width, overlay.height);
+const drawAperture = (s, color, label) => {
+if (!s) return;
+octx.strokeStyle = color; octx.lineWidth = 2;
+octx.beginPath(); octx.arc(s.x, s.y, r, 0, Math.PI * 2); octx.stroke();
+octx.setLineDash([4, 4]);
+octx.beginPath(); octx.arc(s.x, s.y, r + 8, 0, Math.PI * 2); octx.stroke();
+octx.setLineDash([]);
+octx.fillStyle = color; octx.font = '12px sans-serif';
+octx.fillText(label, s.x + r + 6, s.y - 4);
+};
+drawAperture(target, '#4da3ff', 'Target');
+drawAperture(refStar, '#34d399', 'Ref');
+}
+function drawChart() {
+const w = chart.width, h = chart.height;
+cctx.clearRect(0, 0, w, h);
+cctx.strokeStyle = '#1d2b45'; cctx.lineWidth = 1;
+for (let i = 1; i < 5; i++) {
+const y = (h * i) / 5;
+cctx.beginPath(); cctx.moveTo(42, y); cctx.lineTo(w - 12, y); cctx.stroke();
+}
+if (!points.length) {
+cctx.fillStyle = '#8ea3c7'; cctx.font = '13px sans-serif';
+cctx.fillText('測光データ待ち（ライトカーブがここに描画されます）', 56, h / 2);
+return;
+}
+  const vals = points.map(p => p.norm);
+const minV = Math.min(0.975, ...vals);
+const maxV = Math.max(1.025, ...vals);
+const span = Math.max(0.01, maxV - minV);
+cctx.strokeStyle = '#fbbf24'; cctx.lineWidth = 2;
+cctx.beginPath();
+points.forEach((p, i) => {
+const x = 44 + (i / Math.max(1, points.length - 1)) * (w - 58);
+const y = h - 22 - ((p.norm - minV) / span) * (h - 40);
+if (i === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+});
+cctx.stroke();
+cctx.fillStyle = '#8ea3c7'; cctx.font = '11px monospace';
+cctx.fillText(maxV.toFixed(3), 4, 24);
+cctx.fillText(minV.toFixed(3), 4, h - 18);
+}
+function sampleOnce() {
+if (!target || !refStar) return;
+if (!demoMode && video.readyState >= 2) {
+wctx.drawImage(video, 0, 0, work.width, work.height);
+}
+const fT = measureAperture(target, Number(radInput.value));
+const fR = measureAperture(refStar, Number(radInput.value));
+const ratio = fT / fR;
+if (baseline === null) baseline = ratio;
+const norm = ratio / baseline;
+const t = ((performance.now() - (points?._t0 || performance.now())) / 1000);
+if (!points.length) points._t0 = performance.now();
+points.push({ t: Number(t.toFixed(1)), ratio, norm });
+if (points.length > 240) points.shift();
+const dMag = -2.5 * Math.log10(Math.max(0.0001, norm));
+document.getElementById('mFlux').textContent = norm.toFixed(4);
+document.getElementById('mMag').textContent = (dMag >= 0 ? '+' : '') + dMag.toFixed(4);
+document.getElementById('mCount').textContent = String(points.length);
+btnExport.disabled = points.length === 0;
+drawChart();
+}
+btnToggleRec.onclick = () => {
+recording = !recording;
+btnToggleRec.textContent = recording ? '測光ストップ' : '測光スタート';
+clearInterval(timer);
+if (recording) {
+sampleOnce();
+timer = setInterval(sampleOnce, Number(intervalSel.value));
+}
+updateBadge();
+};
+btnExport.onclick = () => {
+const csv = 'elapsed_sec,norm_flux,delta_mag\n' + points.map(p => {
+const dm = -2.5 * Math.log10(Math.max(0.0001, p.norm));
+return ${p.t},${p.norm.toFixed(6)},${dm.toFixed(6)};
+}).join('\n');
+const a = document.createElement('a');
+a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+a.download = 'exotransit_lightcurve.csv';
+a.click();
+};
+function loop(now) {
+if (demoMode) drawDemoFrame(now);
+drawOverlay();
+requestAnimationFrame(loop);
+}
+drawChart();
+requestAnimationFrame(loop);
+      </script>
+</body>
+</html>
