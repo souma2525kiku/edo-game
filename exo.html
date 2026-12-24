@@ -3,45 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>ExoTransit Scope Pro</title>
+<title>ExoTransit Auto</title>
 <style>
 body{margin:0;font-family:sans-serif;background:#060913;color:#e6eefc;padding:8px}
 .wrap{max-width:900px;margin:0 auto;display:grid;gap:7px}
-.controls{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-button,select{background:#132038;color:#fff;border:1px solid #223456;border-radius:6px;padding:7px 9px;font-size:12.5px}
-button.primary{background:#38bdf8;color:#04101f;font-weight:bold;border:none}
-button.auto{background:#34d399;color:#04101f;font-weight:bold;border:none}
-button:disabled{opacity:.4}
-.target-bar{background:#0e172a;border:1px solid #223456;border-radius:8px;padding:7px;display:grid;gap:3px}
-.target-info{font-size:11.5px;color:#93c5fd}
+.auto-card{background:#0e172a;border:1px solid #223456;border-radius:8px;padding:8px;display:flex;justify-content:space-between;align-items:center}
+.auto-title{font-size:13px;font-weight:bold;color:#38bdf8}
+.auto-sub{font-size:11px;color:#94a3b8;margin-top:2px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{background:#132038;color:#fff;border:1px solid #223456;border-radius:6px;padding:8px 11px;font-size:13px;font-weight:bold}
+button.primary{background:#38bdf8;color:#04101f;border:none}
+button.auto{background:#34d399;color:#04101f;border:none;flex:1}
 .status{background:#16243d;border-left:3px solid #38bdf8;padding:6px 8px;font-size:12px}
 .stage{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:8px;overflow:hidden;border:1px solid #1e2d4a}
 video,canvas.overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-canvas.chart{width:100%;height:215px;background:#070c17;border:1px solid #1e2d4a;border-radius:8px}
+canvas.chart{width:100%;height:210px;background:#070c17;border:1px solid #1e2d4a;border-radius:8px}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;text-align:center}
-.metric{background:#0e172a;padding:5px 3px;border-radius:6px;border:1px solid #1e2d4a;font-size:10.5px;color:#94a3b8}
+.metric{background:#0e172a;padding:5px 2px;border-radius:6px;border:1px solid #1e2d4a;font-size:10.5px;color:#94a3b8}
 .metric b{display:block;font-size:13.5px;margin-top:2px;color:#f8fafc;font-family:monospace}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="target-bar">
-  <div class="controls">
-    <select id="targetSel" style="width:100%;font-weight:bold;">
-      <option value="hd189733">1. HD 189733 b（こぎつね座・深い青い巨大惑星 / 減光 2.4%）</option>
-      <option value="wasp43">2. WASP-43 b（ろくぶんぎ座・冬に見やすい巨大惑星 / 減光 2.5%）</option>
-      <option value="hd209458">3. HD 209458 b（ペガスス座・史上初トランジット惑星 / 減光 1.5%）</option>
-      <option value="wasp12">4. WASP-12 b（ぎょしゃ座・卵型の超高温惑星 / 減光 1.4%）</option>
-      <option value="trappist1">5. TRAPPIST-1 e（みずがめ座・地球型ハビタブル惑星 / 減光 0.5%）</option>
-    </select>
+<div class="auto-card">
+  <div>
+    <div class="auto-title" id="tName">自動選定中...</div>
+    <div class="auto-sub" id="tInfo">現在時刻から最適天体を自動選択</div>
   </div>
-  <div class="target-info" id="tInfo">予想減光: 2.4% ｜ 距離: 約64.5光年 ｜ アマチュア観測の定番</div>
+  <span style="font-size:11px;background:#1e293b;padding:4px 7px;border-radius:4px;color:#34d399;">AUTO</span>
 </div>
 <div class="controls">
   <button id="btnCam" class="primary">カメラ開始</button>
-  <button id="btnAuto" class="auto">星を自動検出(最大5星)</button>
   <button id="btnDemo">デモ星野</button>
-  <button id="btnRec" disabled>測光スタート</button>
+  <button id="btnAutoRun" class="auto">全自動ロック＆観測開始</button>
   <button id="btnReset">リセット</button>
 </div>
 <div class="status" id="st">待機中：「カメラ開始」または「デモ星野」を押してください。</div>
@@ -49,10 +43,9 @@ canvas.chart{width:100%;height:215px;background:#070c17;border:1px solid #1e2d4a
   <video id="vid" playsinline autoplay muted></video>
   <canvas id="ov" class="overlay"></canvas>
 </div>
-<div class="controls">
-  <label style="font-size:11.5px;">測光円:<span id="rv">15</span>px <input id="ri" type="range" min="8" max="38" value="15"></label>
-  <label style="font-size:11.5px;">平滑化:<span id="sv">10</span> <input id="si" type="range" min="1" max="25" value="10"></label>
-  <select id="iv"><option value="250" selected>0.25秒</option><option value="1000">1秒</option></select>
+<div class="controls" style="font-size:11.5px;">
+  <label>円:<span id="rv">15</span>px <input id="ri" type="range" min="8" max="38" value="15"></label>
+  <label>滑らかさ:<span id="sv">12</span> <input id="si" type="range" min="1" max="25" value="12"></label>
 </div>
 <div class="metrics">
   <div class="metric">経過時間<b id="mT">00:00</b></div>
@@ -63,37 +56,39 @@ canvas.chart{width:100%;height:215px;background:#070c17;border:1px solid #1e2d4a
 <canvas id="ch" class="chart"></canvas>
 </div>
 <script>
-const TARGETS={
-  hd189733:{dip:0.024,info:'予想減光: 2.4% ｜ 距離: 約64.5光年 ｜ アマチュア観測の定番'},
-  wasp43:{dip:0.025,info:'予想減光: 2.5% ｜ 距離: 約284光年 ｜ 減光が深く冬の観測に最適'},
-  hd209458:{dip:0.015,info:'予想減光: 1.5% ｜ 距離: 約159光年 ｜ 愛称オシリス・歴史的観測天体'},
-  wasp12:{dip:0.014,info:'予想減光: 1.4% ｜ 距離: 約1,410光年 ｜ 公転周期約1.1日の超近接惑星'},
-  trappist1:{dip:0.005,info:'予想減光: 0.5% ｜ 距離: 約40光年 ｜ 地球サイズの生命居住可能圏惑星'}
-};
+const CATALOG=[
+  {name:'WASP-43 b（ろくぶんぎ座）',dip:0.025,info:'自動選定: 冬夜空の最適ターゲット ｜ 予想減光 2.5%'},
+  {name:'WASP-12 b（ぎょしゃ座）',dip:0.014,info:'自動選定: 天頂付近の超高温惑星 ｜ 予想減光 1.4%'},
+  {name:'HD 189733 b（こぎつね座）',dip:0.024,info:'自動選定: 王道の青い巨大惑星 ｜ 予想減光 2.4%'}
+];
+let curTarget=CATALOG[0];
+function autoSelectTarget(){
+  const h=new Date().getHours();
+  curTarget=(h>=18||h<=2)?CATALOG[0]:(h>2&&h<=6)?CATALOG[1]:CATALOG[2];
+  document.getElementById('tName').textContent='🎯 '+curTarget.name;
+  document.getElementById('tInfo').textContent=curTarget.info;
+}
+autoSelectTarget();
+
 const vid=document.getElementById('vid'),ov=document.getElementById('ov'),octx=ov.getContext('2d');
 const ch=document.getElementById('ch'),cctx=ch.getContext('2d'),st=document.getElementById('st');
 const wk=document.createElement('canvas'),wctx=wk.getContext('2d',{willReadFrequently:true});
 let stream=null,demo=false,d0=0,rec=false,recStart=0,tm=null,tg=null,refs=[],base=null,rawPts=[],pts=[],times=[];
 const ri=document.getElementById('ri'),rv=document.getElementById('rv');
-const si=document.getElementById('si'),sv=document.getElementById('sv'),btnRec=document.getElementById('btnRec');
-const targetSel=document.getElementById('targetSel'),tInfo=document.getElementById('tInfo');
-
-targetSel.onchange=()=>{tInfo.textContent=TARGETS[targetSel.value].info;resetData();};
+const si=document.getElementById('si'),sv=document.getElementById('sv');
 ri.oninput=()=>rv.textContent=ri.value;
 si.oninput=()=>{sv.textContent=si.value;recalcSmooth();drawChart();};
 
 function sync(){
   const w=ov.clientWidth||360,h=ov.clientHeight||270;
-  ov.width=wk.width=w;ov.height=wk.height=h;ch.width=ch.clientWidth||360;ch.height=215;drawChart();
+  ov.width=wk.width=w;ov.height=wk.height=h;ch.width=ch.clientWidth||360;ch.height=210;drawChart();
 }
 window.onresize=sync;sync();
 
 function resetData(){
   base=null;rawPts=[];pts=[];times=[];recStart=performance.now();
-  document.getElementById('mT').textContent='00:00';
-  document.getElementById('mM').textContent='+0.000';
-  document.getElementById('mD').textContent='0.00%';
-  document.getElementById('mF').textContent='1.0000';
+  document.getElementById('mT').textContent='00:00';document.getElementById('mM').textContent='+0.000';
+  document.getElementById('mD').textContent='0.00%';document.getElementById('mF').textContent='1.0000';
   drawChart();
 }
 
@@ -103,11 +98,22 @@ document.getElementById('btnCam').onclick=async()=>{
     try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});}
     catch(e){stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});}
     demo=false;vid.srcObject=stream;await vid.play();
-    st.textContent='起動完了！光（星）を映して「星を自動検出」を押してください。';
-  }catch(e){st.textContent='エラー: '+e.name+' / '+e.message;}
+    st.textContent='カメラ起動完了！「全自動ロック＆観測開始」を押してください。';
+  }catch(e){st.textContent='カメラエラー: '+e.name+' / '+e.message;}
 };
 
-document.getElementById('btnAuto').onclick=()=>{
+document.getElementById('btnDemo').onclick=()=>{
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;}
+  demo=true;d0=performance.now();tg=null;refs=[];resetData();
+  st.textContent='デモ星野起動！「全自動ロック＆観測開始」を押してください。';
+};
+
+document.getElementById('btnAutoRun').onclick=()=>{
+  if(rec){
+    rec=false;clearInterval(tm);document.getElementById('btnAutoRun').textContent='全自動ロック＆観測開始';
+    st.textContent='観測を一時停止しました。';return;
+  }
+  autoSelectTarget();
   if(demo)drawDemo(performance.now());
   else if(vid.readyState>=2)wctx.drawImage(vid,0,0,wk.width,wk.height);
   const w=wk.width,h=wk.height,d=wctx.getImageData(0,0,w,h).data,step=3,cands=[];
@@ -120,32 +126,23 @@ document.getElementById('btnAuto').onclick=()=>{
   for(const c of cands){
     if(stars.every(s=>Math.hypot(s.x-c.x,s.y-c.y)>24)){stars.push({x:c.x,y:c.y});if(stars.length>=5)break;}
   }
-  if(stars.length<2){st.textContent='光が2つ以上見つかりません。明るい星やライトを映してください。';return;}
-  tg=stars[0];refs=stars.slice(1);resetData();btnRec.disabled=false;
-  st.textContent=`自動ロックオン完了（対象1星 ＋ 比較${refs.length}星）！「測光スタート」を押してください。`;
-};
-
-document.getElementById('btnDemo').onclick=()=>{
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;}
-  demo=true;d0=performance.now();tg=null;refs=[];resetData();btnRec.disabled=true;
-  st.textContent='デモ星野起動（5星配置）：「星を自動検出」を押してください！';
-};
-
-ov.onclick=(e)=>{
-  const r=ov.getBoundingClientRect(),x=(e.clientX-r.left)*(ov.width/r.width),y=(e.clientY-r.top)*(ov.height/r.height);
-  if(!tg)tg={x,y};else if(refs.length<4){refs.push({x,y});btnRec.disabled=false;}else{tg={x,y};}
-  resetData();
+  if(stars.length<2){st.textContent='光が2つ以上見つかりません。カメラかデモを起動して光を映してください。';return;}
+  tg=stars[0];refs=stars.slice(1);resetData();
+  rec=true;document.getElementById('btnAutoRun').textContent='観測ストップ';
+  st.textContent=`全自動観測中（対象1星＋比較${refs.length}星ロック完了）`;
+  sample();tm=setInterval(sample,250);
 };
 
 document.getElementById('btnReset').onclick=()=>{
-  tg=null;refs=[];rec=false;clearInterval(tm);btnRec.textContent='測光スタート';btnRec.disabled=true;resetData();
-  st.textContent='リセットしました。';
+  tg=null;refs=[];rec=false;clearInterval(tm);
+  document.getElementById('btnAutoRun').textContent='全自動ロック＆観測開始';
+  resetData();st.textContent='リセットしました。';
 };
 
 function drawDemo(now){
   const w=wk.width,h=wk.height,el=(now-d0)/1000;
   wctx.fillStyle='#04070f';wctx.fillRect(0,0,w,h);
-  const dx=Math.sin(el*.22)*9,dy=Math.cos(el*.17)*6,ph=el%32,maxDip=TARGETS[targetSel.value].dip;
+  const dx=Math.sin(el*.22)*9,dy=Math.cos(el*.17)*6,ph=el%32,maxDip=curTarget.dip;
   let dip=1;
   if(ph>5&&ph<27){const u=(ph-16)/11;dip=1-maxDip*Math.exp(-Math.pow(u,4)*4.5);}
   const star=(cx,cy,a,rad=19)=>{
@@ -153,11 +150,8 @@ function drawDemo(now){
     g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');
     wctx.fillStyle=g;wctx.beginPath();wctx.arc(cx,cy,rad,0,Math.PI*2);wctx.fill();
   };
-  star(w*.48+dx,h*.50+dy,dip,22);
-  star(w*.76+dx,h*.28+dy,1,19);
-  star(w*.22+dx,h*.26+dy,1,18);
-  star(w*.74+dx,h*.75+dy,1,18);
-  star(w*.24+dx,h*.74+dy,1,17);
+  star(w*.48+dx,h*.50+dy,dip,22);star(w*.76+dx,h*.28+dy,1,19);star(w*.22+dx,h*.26+dy,1,18);
+  star(w*.74+dx,h*.75+dy,1,18);star(w*.24+dx,h*.74+dy,1,17);
 }
 
 function meas(s,r){
@@ -187,13 +181,12 @@ function recalcSmooth(){
 }
 
 function fmtTime(sec){
-  const m=String(Math.floor(sec/60)).padStart(2,'0'),s=String(Math.floor(sec%60)).padStart(2,'0');
-  return `${m}:${s}`;
+  return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(Math.floor(sec%60)).padStart(2,'0');
 }
 
 function drawChart(){
   const w=ch.width,h=ch.height;cctx.clearRect(0,0,w,h);
-  const targetDip=TARGETS[targetSel.value].dip;
+  const targetDip=curTarget.dip;
   const minV=pts.length?Math.min(1-targetDip*1.3,...pts):1-targetDip*1.3;
   const maxV=pts.length?Math.max(1+targetDip*0.4,...pts):1+targetDip*0.4;
   const sp=Math.max(.004,maxV-minV),toY=v=>h-24-((v-minV)/sp)*(h-40);
@@ -205,18 +198,15 @@ function drawChart(){
   cctx.setLineDash([]);
   cctx.fillStyle='#64748b';cctx.font='10px monospace';
   cctx.fillText('1.000',4,y1+3);cctx.fillText((1-targetDip).toFixed(3),4,yDip+3);
-  if(times.length>0){
-    cctx.fillText(fmtTime(times[0]),42,h-6);
-cctx.fillText(fmtTime(times[times.length-1]),w-40,h-6);
-}
-if(pts.length<2)return;
-const coords=pts.map((v,i)=>({x:42+(i/(pts.length-1))*(w-52),y:toY(v)}));
-cctx.beginPath();cctx.moveTo(coords[0].x,coords[0].y);
-for(let i=0;i<coords.length-1;i++){
-const p0=coords[i===0?i:i-1],p1=coords[i],p2=coords[i+1],p3=coords[i+2<coords.length?i+2:i+1];
-cctx.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y);
-}
-cctx.strokeStyle='#38bdf8';cctx.lineWidth=2.5;cctx.stroke();
+  if(times.length>0){cctx.fillText(fmtTime(times[0]),42,h-6);cctx.fillText(fmtTime(times[times.length-1]),w-40,h-6);}
+  if(pts.length<2)return;
+  const coords=pts.map((v,i)=>({x:42+(i/(pts.length-1))*(w-52),y:toY(v)}));
+  cctx.beginPath();cctx.moveTo(coords[0].x,coords[0].y);
+  for(let i=0;i<coords.length-1;i++){
+    const p0=coords[i===0?i:i-1],p1=coords[i],p2=coords[i+1],p3=coords[i+2<coords.length?i+2:i+1];
+    cctx.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y);
+  }
+  cctx.strokeStyle='#38bdf8';cctx.lineWidth=2.5;cctx.stroke();
 cctx.lineTo(coords[coords.length-1].x,h-18);cctx.lineTo(coords[0].x,h-18);cctx.closePath();
 const grad=cctx.createLinearGradient(0,0,0,h);
 grad.addColorStop(0,'rgba(56,189,248,0.28)');grad.addColorStop(1,'rgba(56,189,248,0.0)');
@@ -239,10 +229,6 @@ document.getElementById('mD').textContent=dipPct.toFixed(2)+'%';
 document.getElementById('mF').textContent=n.toFixed(4);
 drawChart();
 }
-btnRec.onclick=()=>{
-rec=!rec;btnRec.textContent=rec?'ストップ':'測光スタート';clearInterval(tm);
-if(rec){if(rawPts.length===0)recStart=performance.now();sample();tm=setInterval(sample,Number(document.getElementById('iv').value));}
-};
 function loop(now){
 if(demo)drawDemo(now);
 octx.clearRect(0,0,ov.width,ov.height);
@@ -253,6 +239,6 @@ refs.forEach(s=>{octx.strokeStyle='#34d399';octx.lineWidth=2;octx.beginPath();oc
 requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-</script>
+  </script>
 </body>
 </html>
