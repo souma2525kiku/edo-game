@@ -114,7 +114,7 @@ document.getElementById('bRun').onclick=()=>{
   if(stars.length<2){st.textContent='光が2つ以上見つかりません。カメラかデモを起動して光を映してください。';return;}
   tg=stars[0];refs=stars.slice(1);rst();rec=true;
   document.getElementById('bRun').textContent='観測ストップ';
-  st.textContent=`全自動観測中（対象1星＋比較${refs.length}星ロック完了）`;
+  st.textContent='全自動観測中（対象1星＋比較'+refs.length+'星ロック完了）';
   samp();tm=setInterval(samp,250);
 };
 
@@ -129,7 +129,7 @@ function drawDemo(now){
   const dip=(ph>5&&ph<27)?1-cur.d*Math.exp(-Math.pow((ph-16)/11,4)*4.5):1;
   const star=(x,y,a,r=19)=>{
     const g=wx.createRadialGradient(x,y,0,x,y,r);
-    g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');
+    g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(1,'rgba(0,0,0,0)');
     wx.fillStyle=g;wx.beginPath();wx.arc(x,y,r,0,Math.PI*2);wx.fill();
   };
   star(w*.48+dx,h*.50+dy,dip,22);star(w*.76+dx,h*.28+dy,1);star(w*.22+dx,h*.26+dy,1);star(w*.74+dx,h*.75+dy,1);star(w*.24+dx,h*.74+dy,1);
@@ -209,6 +209,6 @@ refs.forEach(s=>{ox.strokeStyle='#34d399';ox.lineWidth=2;ox.beginPath();ox.arc(s
 requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-  </script>
+</script>
 </body>
 </html>
